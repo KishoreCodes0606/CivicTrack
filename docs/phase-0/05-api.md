@@ -1,0 +1,63 @@
+# 5. API plan
+
+Base path `/api/v1`. JSON, except uploads (`multipart/form-data`).
+
+## Conventions
+
+```json
+{ "success": true, "data": {}, "meta": { "page": 1, "limit": 20, "total": 42 } }
+{ "success": false, "error": { "code": "INVALID_TRANSITION", "message": "...", "details": [] } }
+```
+
+Status codes: 400 validation, 401 unauthenticated, 403 wrong role, 404 missing or out of scope, 409 conflict, 413 file too large, 429 rate limited.
+
+Roles: **P** public, **C** citizen, **O** officer, **S** staff, **A** super admin, **\*** any signed-in user. Ownership and department scope always apply.
+
+## Endpoints
+
+| Method and path | Roles | Phase |
+|-----------------|-------|-------|
+| `POST /auth/register`, `/login`, `/refresh`, `/logout` | P | 2 |
+| `POST /auth/verify-email`, `/resend-verification`, `/forgot-password`, `/reset-password` | P | 2 |
+| `GET, PATCH /me`; `POST /me/change-password` | * | 2 |
+| `GET /categories`, `/areas` | * | 3 |
+| `POST /complaints` | C | 3 |
+| `GET /complaints`, `GET /complaints/:id`, `GET /complaints/:id/timeline` | * | 3 |
+| `GET /dashboard/summary` (shape depends on role) | * | 3-6 |
+| `GET /geo/reverse`, `/geo/search` | C | 3, 7 |
+| `GET, POST /admin/users`; `PATCH /admin/users/:id` | A | 4 |
+| `POST, PATCH /departments`, `/categories`, `/areas` | A | 4 |
+| `GET, PATCH /settings` | A | 4 |
+| `GET /audit-logs` | A | 4 |
+| `POST /complaints/:id/review`, `/accept`, `/reject` | O, A | 5 |
+| `PATCH /complaints/:id/priority`, `/deadline` | O, A | 5 |
+| `POST /complaints/:id/assignments` (assign or reassign) | O, A | 5 |
+| `POST /complaints/:id/transfer-request` | O | 5 |
+| `PATCH /complaints/:id/department` | A | 5 |
+| `GET /departments/:id/workload` | O, A | 5 |
+| `GET /assignments` | S | 6 |
+| `POST /assignments/:id/accept`, `/decline`, `/start`, `/updates`, `/resolve` | S | 6 |
+| `GET /map/complaints` (bounding box, filters) | * | 7 |
+| `GET /notifications`; `PATCH /notifications/:id/read`; `POST /notifications/read-all` | * | 8 |
+| `GET /analytics/overview`, `/departments`, `/employees` | O, A | 9 |
+| `GET /reports/:type?format=csv\|pdf` | O, A | 9 |
+| `GET /escalations`; `POST /complaints/:id/escalate` | O, A | 9 |
+| `POST /internal/sweep` (shared secret) | scheduler | 9 |
+| `POST /complaints/:id/close` | O, A | 10 |
+| `POST /complaints/:id/feedback`, `/reopen` | C | 10 |
+| `GET /feedback/mine` | C | 10 |
+| `GET /public/complaints`, `/public/complaints/:complaintId`, `/public/stats` | P | 10 |
+
+Status is never set with a generic `PATCH`. Each transition has its own endpoint, so rules and permissions are explicit.
+
+## Uploads
+
+Up to 5 images (JPEG, PNG, WebP; 5 MB each) and 2 PDFs (10 MB each). Location metadata is stripped from images.
+
+## Rate limits (starting values)
+
+Login and password reset 5 per 15 minutes; registration 5 per hour; complaint submission 10 per day per user; public endpoints 60 per minute.
+
+## Real-time events (Phase 8)
+
+The socket connects with the access token; the server chooses the rooms (`user:{id}`, `dept:{id}`, `admin`). Clients cannot join rooms themselves. Events: `notification:new`, `complaint:updated` (ID and status only; the client refetches through REST).

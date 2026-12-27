@@ -1,0 +1,21 @@
+import { describe, expect, it } from 'vitest';
+import { parseEnv } from './env.js';
+
+describe('parseEnv', () => {
+  it('applies defaults', () => {
+    const env = parseEnv({ MONGODB_URI: 'mongodb://localhost/civictrack' });
+    expect(env.PORT).toBe(5000);
+    expect(env.CLIENT_ORIGIN).toBe('http://localhost:5173');
+  });
+
+  it('names the missing variable', () => {
+    expect(() => parseEnv({})).toThrow(/MONGODB_URI/);
+  });
+
+  it('never prints the rejected value', () => {
+    let message = '';
+    try { parseEnv({ MONGODB_URI: 'postgres://user:s3cret@host/db' }); } catch (e) { message = (e as Error).message; }
+    expect(message).toMatch(/MONGODB_URI/);
+    expect(message).not.toContain('s3cret');
+  });
+});
