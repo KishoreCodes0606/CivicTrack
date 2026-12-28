@@ -8,9 +8,9 @@ import { StatusHistory } from '../../models/StatusHistory.js';
 import type { FileStorage } from '../../services/storage.js';
 import { AppError } from '../../utils/AppError.js';
 import { assertWard } from '../auth/auth.routes.js';
+import { getSettings } from '../settings/settings.js';
 import { checkFiles, discard, storeFiles } from './files.js';
 
-const SLA_HOURS: Record<Priority, number> = { low: 168, medium: 120, high: 48, critical: 24 };
 const PER_DAY = 10;
 const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 
@@ -33,6 +33,8 @@ export const createComplaint = async (storage: FileStorage, citizenId: Types.Obj
 
   const attachments = await storeFiles(storage, await checkFiles(files));
   const now = new Date();
+  const priority: Priority = category.defaultPriority;
+  const slaHours = (category.slaOverrides as Partial<Record<Priority, number>> | undefined)?.[priority] ?? (await getSettings()).slaHours[priority];
   const complaintId = trackingId(now.getFullYear());
   try {
     // The complaint, its first history entry and the notification are written together or not at all.
@@ -41,7 +43,7 @@ export const createComplaint = async (storage: FileStorage, citizenId: Types.Obj
         complaintId, citizenId, submissionId: input.submissionId, categoryId: category._id, departmentId: category.departmentId,
         administrativeAreaId: input.areaId, title: input.title, description: input.description, address: input.address,
         location: { type: 'Point', coordinates: [input.lng, input.lat] }, attachments, priority: category.defaultPriority,
-        slaStartedAt: now, createdAt: now, dueDate: new Date(now.getTime() + SLA_HOURS[category.defaultPriority] * 3_600_000),
+        slaStartedAt: now, createdAt: now, dueDate: new Date(now.getTime() + slaHours * 3_600_000),
       }], { session });
       await StatusHistory.create([{ complaintId: made!._id, newStatus: 'submitted', changedBy: citizenId, timestamp: now }], { session });
       await Notification.create([{

@@ -6,6 +6,7 @@ import type { UserDoc } from './present.js';
 const kinds = {
   verify_email: { path: '/verify-email', hours: 24, subject: 'Verify your CivicTrack email', lifetime: '24 hours' },
   reset_password: { path: '/reset-password', hours: 0.5, subject: 'Reset your CivicTrack password', lifetime: '30 minutes' },
+  invite: { path: '/accept-invite', hours: 72, subject: 'You are invited to CivicTrack', lifetime: '72 hours' },
 } as const;
 
 type Purpose = keyof typeof kinds;

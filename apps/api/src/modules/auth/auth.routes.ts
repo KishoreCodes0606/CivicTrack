@@ -104,7 +104,7 @@ export const authRouter = ({ mailer, clientOrigin, sessions }: Deps): Router => 
 
   router.post('/forgot-password', rateLimit(5, QUARTER_HOUR), async (req, res) => {
     const { email } = emailSchema.parse(req.body);
-    const user = await User.findOne({ email, accountStatus: 'active' });
+    const user = await User.findOne({ email, accountStatus: 'active', invitePending: { $ne: true } });
     if (user) await sendLink(mailer, clientOrigin, user, 'reset_password');
     res.json(done);
   });
@@ -115,6 +115,18 @@ export const authRouter = ({ mailer, clientOrigin, sessions }: Deps): Router => 
     if (!link) throw badLink();
     await User.updateOne({ _id: link.userId }, { passwordHash: await hashPassword(password) });
     await revoke({ userId: link.userId });
+    res.json(done);
+  });
+
+  router.post('/accept-invite', rateLimit(5, QUARTER_HOUR), async (req, res) => {
+    const { token, password } = resetPasswordSchema.parse(req.body);
+    const link = await useLink(token, 'invite');
+    if (!link) throw badLink();
+    const accepted = await User.updateOne(
+      { _id: link.userId, invitePending: true, accountStatus: 'active' },
+      { passwordHash: await hashPassword(password), invitePending: false, emailVerified: true },
+    );
+    if (!accepted.modifiedCount) throw badLink();
     res.json(done);
   });
 

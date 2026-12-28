@@ -10,6 +10,9 @@ const schema = new Schema({
   administrativeAreaId: { type: Schema.Types.ObjectId, ref: 'AdministrativeArea' },
   accountStatus: { type: String, enum: ['active', 'deactivated'], default: 'active' },
   emailVerified: { type: Boolean, default: false },
+  departmentId: { type: Schema.Types.ObjectId, ref: 'Department' },
+  areaScopeIds: [{ type: Schema.Types.ObjectId, ref: 'AdministrativeArea' }],
+  invitePending: { type: Boolean, default: false },
 }, { timestamps: true });
 
 export const User = model('User', schema);
