@@ -23,6 +23,9 @@ const server = (session: boolean) => {
     if (path === '/areas') return ok([{ id: 'w1', name: 'Ward 1' }]);
     if (path === '/auth/login') { session = true; return ok({ accessToken: 't', user }); }
     if (path === '/auth/refresh') return session ? ok({ accessToken: 't', user }) : denied();
+    if (path === '/dashboard/summary') return ok({ total: 0, waiting: 0, inProgress: 0, resolved: 0, recent: [] });
+    if (path === '/notifications') return ok([]);
+    if (path === '/categories') return ok([{ id: 'c1', name: 'Water' }]);
     if (path === '/me') return session && request?.headers.get('Authorization') ? ok(user) : denied();
     return ok(null);
   }));
@@ -56,14 +59,13 @@ describe('account screens', () => {
     expect(router.state.location.pathname).toBe('/login');
   });
 
-  it('logs in through the server and lands on the account page', async () => {
+  it('logs in through the server and lands on the citizen portal', async () => {
     server(false);
     open('/login');
     await userEvent.type(screen.getByLabelText('Email'), 'asha@example.test');
     await userEvent.type(screen.getByLabelText('Password'), 'first-password');
     await userEvent.click(screen.getByRole('button', { name: 'Log in' }));
-    expect(await screen.findByRole('heading', { name: 'My account' })).toBeInTheDocument();
-    expect(screen.getByText('Email not verified')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'My reports' })).toBeInTheDocument();
   });
 
   it('restores a session with a single refresh', async () => {
@@ -77,8 +79,8 @@ describe('account screens', () => {
     server(true);
     server(true);
     const router = open('/citizen');
-    await screen.findByRole('heading', { name: 'My account' });
-    expect(router.state.location.pathname).toBe('/account');
+    await screen.findByRole('heading', { name: 'My reports' });
+    expect(router.state.location.pathname).toBe('/my');
   });
 
   it('keeps the demo working when the server is unreachable', async () => {
@@ -90,5 +92,31 @@ describe('account screens', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Cannot reach the server');
     await userEvent.click(screen.getByRole('button', { name: /citizen/i }));
     expect(router.state.location.pathname).toBe('/citizen');
+  });
+
+  it('forgets the previous account data at the next log in', async () => {
+    server(false);
+    store.dispatch(api.util.upsertQueryData('getNotifications' as never, undefined as never, [{ id: 'old' }] as never));
+    await new Promise((r) => setTimeout(r, 0));
+    expect(Object.keys(store.getState().api.queries)).toContain('getNotifications(undefined)');
+    open('/login');
+    await userEvent.type(screen.getByLabelText('Email'), 'asha@example.test');
+    await userEvent.type(screen.getByLabelText('Password'), 'first-password');
+    await userEvent.click(screen.getByRole('button', { name: 'Log in' }));
+    await screen.findByText('Nothing yet.');
+    expect(JSON.stringify(store.getState().api.queries)).not.toContain('"old"');
+  });
+
+  it('asks an unverified citizen to verify before reporting', async () => {
+    server(true);
+    open('/my/report');
+    expect(await screen.findByText('Verify your email first')).toBeInTheDocument();
+  });
+
+  it('keeps a signed-out visitor out of the portal', async () => {
+    server(false);
+    const router = open('/my/complaints');
+    await screen.findByRole('heading', { name: 'Log in' });
+    expect(router.state.location.pathname).toBe('/login');
   });
 });

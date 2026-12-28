@@ -43,13 +43,23 @@ const baseQuery: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError> =
   const url = typeof args === 'string' ? args : args.url;
   let result = await raw(args, context, extra);
   if (result.error?.status === 401 && !url.startsWith('/auth/') && (await refresh())) result = await raw(args, context, extra);
+  // Attachments arrive as a local object URL, not as a JSON envelope.
+  if (typeof result.data === 'string' && result.data.startsWith('blob:')) return { data: result.data };
   if (result.data) {
-    const { data } = result.data as Extract<ApiResponse<unknown>, { success: true }>;
+    const { data, meta } = result.data as Extract<ApiResponse<unknown>, { success: true }>;
     const token = (data as Partial<SessionPayload> | null)?.accessToken;
     if (token) accessToken = token;
-    return { data };
+    return { data: meta ? { items: data, meta } : data };
   }
   return result;
+};
+
+/** Anything cached belongs to whoever was signed in before, so a new sign-in starts empty. */
+const startFresh = async (_: unknown, { dispatch, queryFulfilled }: { dispatch: (action: { type: string; payload: undefined }) => unknown; queryFulfilled: PromiseLike<unknown> }): Promise<void> => {
+  try {
+    await queryFulfilled;
+    dispatch(api.util.resetApiState());
+  } catch { /* the form shows the error */ }
 };
 
 const post = (url: string, body?: unknown): FetchArgs => ({ url, method: 'POST', body });
@@ -57,12 +67,12 @@ const post = (url: string, body?: unknown): FetchArgs => ({ url, method: 'POST',
 export const api = createApi({
   reducerPath: 'api',
   baseQuery,
-  tagTypes: ['Me'],
+  tagTypes: ['Me', 'Complaints', 'Notifications'],
   endpoints: (build) => ({
     getMe: build.query<AccountUser, void>({ query: () => '/me', providesTags: ['Me'] }),
     getWards: build.query<Ward[], void>({ query: () => '/areas' }),
-    register: build.mutation<SessionPayload, RegisterInput>({ query: (body) => post('/auth/register', body), invalidatesTags: (r) => (r ? ['Me'] : []) }),
-    login: build.mutation<SessionPayload, LoginInput>({ query: (body) => post('/auth/login', body), invalidatesTags: (r) => (r ? ['Me'] : []) }),
+    register: build.mutation<SessionPayload, RegisterInput>({ query: (body) => post('/auth/register', body), onQueryStarted: startFresh }),
+    login: build.mutation<SessionPayload, LoginInput>({ query: (body) => post('/auth/login', body), onQueryStarted: startFresh }),
     logout: build.mutation<null, void>({
       query: () => post('/auth/logout'),
       async onQueryStarted(_, { dispatch, queryFulfilled }) {
@@ -89,6 +99,9 @@ export const useAccount = () => {
   const user = error ? null : (data ?? null);
   return { user, loading: !user && isFetching };
 };
+
+/** Where a real account starts after signing in. Only citizens have a portal so far. */
+export const landing = (user: AccountUser) => (user.role === 'citizen' ? '/my' : '/account');
 
 export const errorMessage = (error: unknown): string =>
   (error as { data?: { error?: { message?: string } } } | undefined)?.data?.error?.message

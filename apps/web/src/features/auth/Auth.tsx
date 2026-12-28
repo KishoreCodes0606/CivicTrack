@@ -8,7 +8,7 @@ import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { Input, Select } from '../../components/ui/Field';
 import { home, roleName } from '../../lib/format';
-import { useAccount, useForgotPasswordMutation, useGetWardsQuery, useLoginMutation, useRegisterMutation, useResendVerificationMutation, useResetPasswordMutation, useVerifyEmailMutation } from '../account/api';
+import { landing, useAccount, useForgotPasswordMutation, useGetWardsQuery, useLoginMutation, useRegisterMutation, useResendVerificationMutation, useResetPasswordMutation, useVerifyEmailMutation } from '../account/api';
 import { FormError, Frame } from '../account/Frame';
 
 const DemoEntry = () => {
@@ -39,7 +39,7 @@ export const Login = () => {
   const { user } = useAccount();
   const [login, { error, isLoading }] = useLoginMutation();
   const { register, handleSubmit, formState: { errors } } = useForm({ resolver: zodResolver(loginSchema) });
-  if (user) return <Navigate to="/account" replace />;
+  if (user) return <Navigate to={landing(user)} replace />;
   return (
     <div className="mx-auto max-w-md px-4 py-10">
       <h1 className="mb-5">Log in</h1>
@@ -65,7 +65,7 @@ export const Register = () => {
   const wards = useGetWardsQuery();
   const [create, { error, isLoading }] = useRegisterMutation();
   const { register, handleSubmit, formState: { errors } } = useForm({ resolver: zodResolver(signup) });
-  if (user) return <Navigate to="/account" replace />;
+  if (user) return <Navigate to={landing(user)} replace />;
   return (
     <Frame title="Create a citizen account">
       <form noValidate className="flex flex-col gap-4" onSubmit={handleSubmit(({ confirm: _, ...v }) => create(v))}>

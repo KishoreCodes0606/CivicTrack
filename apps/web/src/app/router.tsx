@@ -3,6 +3,8 @@ import { createBrowserRouter, type RouteObject } from 'react-router';
 import type { Role } from '@civictrack/shared';
 import { AdminOverview, Manage, SettingsPage } from '../features/admin/Admin';
 import { AccountPage } from '../features/account/AccountPage';
+import { MyComplaint, MyComplaints, MyNotifications, MyOverview, PortalLayout } from '../features/portal/Portal';
+import { ReportIssue } from '../features/portal/ReportIssue';
 import { ForgotPassword, Login, Register, ResetPassword, VerifyEmail } from '../features/auth/Auth';
 import { CitizenOverview, FeedbackHistory, Report } from '../features/citizen/Citizen';
 import { ComplaintDetail } from '../features/complaints/ComplaintDetail';
@@ -45,6 +47,11 @@ export const routes: RouteObject[] = [
           { path: '/register', element: <Register /> }, { path: '/forgot-password', element: <ForgotPassword /> },
           { path: '/reset-password', element: <ResetPassword /> }, { path: '/verify-email', element: <VerifyEmail /> },
           { path: '/account', element: <AccountPage /> },
+          { path: '/my', element: <PortalLayout />, children: [
+            { index: true, element: <MyOverview /> }, { path: 'report', element: <ReportIssue /> },
+            { path: 'complaints', element: <MyComplaints /> }, { path: 'complaints/:id', element: <MyComplaint /> },
+            { path: 'notifications', element: <MyNotifications /> },
+          ] },
         ],
       },
       portal('citizen', '/citizen', [

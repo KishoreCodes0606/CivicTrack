@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { changePasswordSchema, profileSchema, type AccountUser } from '@civictrack/shared';
 import { useForm } from 'react-hook-form';
-import { Navigate, useNavigate } from 'react-router';
+import { Link, Navigate, useNavigate } from 'react-router';
 import { z } from 'zod';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
@@ -73,7 +73,7 @@ export const AccountPage = () => {
   return (
     <div className="mx-auto max-w-4xl px-4 py-10">
       <h1 className="mb-2">My account</h1>
-      <p className="mb-5 text-muted">Reporting issues from your account arrives in the next release.</p>
+      <p className="mb-5 text-muted">{user.role === 'citizen' ? <Link className="link" to="/my">Go to my reports</Link> : 'Tools for your role arrive in a later release.'}</p>
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <ProfileForm user={user} />
         <div className="flex flex-col gap-4">

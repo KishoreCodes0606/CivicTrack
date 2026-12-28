@@ -28,6 +28,7 @@ export const PublicLayout = () => {
           <div className="ml-auto flex items-center gap-1">
             <ThemeToggle />
             {demo && <Link to={home[demo.role]} className="hidden min-h-11 items-center whitespace-nowrap rounded-control px-3 text-sm hover:bg-white/10 sm:flex">Demo dashboard</Link>}
+            {user?.role === 'citizen' && <Link to="/my" className="flex min-h-11 items-center whitespace-nowrap rounded-control px-3 text-sm hover:bg-white/10">My reports</Link>}
             <Link to={user ? '/account' : '/login'} className="flex min-h-11 items-center whitespace-nowrap rounded-control bg-white px-4 text-sm font-semibold text-civic-900">{user ? 'My account' : 'Log in'}</Link>
             <button type="button" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)} className="grid size-11 cursor-pointer place-items-center md:hidden">{open ? <X aria-hidden /> : <Menu aria-hidden />}</button>
           </div>
