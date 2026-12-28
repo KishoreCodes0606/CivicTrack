@@ -6,7 +6,7 @@
 | 1 | Initialization and design system | Built; database connection not yet verified |
 | 2 | Public website and authentication | Built; not yet run against a real database |
 | 3 | Citizen portal | Built; not yet run against Atlas or Cloudinary |
-| 4 | Super Admin | Not started |
+| 4 | Super Admin | Built; not yet run against Atlas |
 | 5 | Department administration | Not started |
 | 6 | Field staff portal | Not started |
 | 7 | Maps | Not started |
@@ -17,9 +17,9 @@
 
 ## Order change (27 Dec 2026)
 
-At the owner's request the whole frontend was built ahead of the backend. It runs on demo data stored in the browser (`apps/web/src/domain`), which follows the Phase 0 workflow rules. Phases 4 to 10 are **not** complete: officers and field staff cannot act on real complaints, so they stay at Submitted, and there is no real-time delivery. Address search and reverse lookup moved to Phase 7.
+At the owner's request the whole frontend was built ahead of the backend. It runs on demo data stored in the browser (`apps/web/src/domain`), which follows the Phase 0 workflow rules. Phases 5 to 10 are **not** complete: officers and field staff can join by invite but cannot act on complaints, so complaints stay at Submitted, and there is no real-time delivery. Address search and reverse lookup moved to Phase 7.
 
-Still to do on the frontend when the API arrives: replace the demo store with API calls, address search, audit log view, and code splitting (the bundle is about 1.26 MB).
+Still to do on the frontend when the API arrives: replace the demo store with API calls, address search, and code splitting (the bundle is about 1.26 MB).
 
 ## Before deployment
 

@@ -20,7 +20,9 @@ Requires Node 22 or later and a MongoDB database that supports transactions: a f
 
 Uploaded photos and documents are saved in `apps/api/uploads` unless `CLOUDINARY_URL` is set, in which case they go to private Cloudinary storage.
 
-There is no email provider yet: verification and password reset links are printed in the API console. The API refuses to start with `NODE_ENV=production` until one is added.
+The Super Admin invites officers and field staff under **Manage** → **Users**.
+
+There is no email provider yet: verification, password reset and invite links are printed in the API console. The API refuses to start with `NODE_ENV=production` until one is added.
 
 `npm test`, `npm run typecheck` and `npm run build` cover all workspaces. The API tests use a temporary in-memory MongoDB, which is downloaded on the first run.
 

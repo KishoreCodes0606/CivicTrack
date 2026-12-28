@@ -29,7 +29,9 @@ Roles: **P** public, **C** citizen, **O** officer, **S** staff, **A** super admi
 | `GET /notifications`; `PATCH /notifications/:id/read`; `POST /notifications/read-all` | * | 3 |
 | `GET /geo/reverse`, `/geo/search` | C | 7 |
 | `GET, POST /admin/users`; `PATCH /admin/users/:id` | A | 4 |
-| `POST, PATCH /departments`, `/categories`, `/areas` | A | 4 |
+| `GET, POST /admin/departments`, `/admin/categories`, `/admin/areas`; `PATCH` each by ID | A | 4 |
+| `POST /admin/users/:id/invite`; `GET /admin/overview` | A | 4 |
+| `POST /auth/accept-invite` | P | 4 |
 | `GET, PATCH /settings` | A | 4 |
 | `GET /audit-logs` | A | 4 |
 | `POST /complaints/:id/review`, `/accept`, `/reject` | O, A | 5 |

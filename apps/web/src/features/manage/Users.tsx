@@ -10,6 +10,7 @@ import { PageHeader, Pagination } from '../../components/ui/Parts';
 import { Spinner } from '../../components/ui/Spinner';
 import { Table, type Column } from '../../components/ui/Table';
 import { roleName } from '../../lib/format';
+import { useAccount } from '../account/api';
 import { FormError } from '../account/Frame';
 import { useGetRecordsQuery, useGetUsersQuery, useInviteUserMutation, useResendInviteMutation, useUpdateUserMutation } from './api';
 import { ActiveBadge, Checks, type Draft } from './fields';
@@ -18,6 +19,7 @@ const isStaff = (role: Role) => (STAFF_ROLES as readonly string[]).includes(role
 const blank: Draft = { fullName: '', email: '', role: 'field_staff', departmentId: '', areaIds: [] };
 
 export const Users = () => {
+  const me = useAccount().user;
   const [page, setPage] = useState(1);
   const [role, setRole] = useState<Role | ''>('');
   const [search, setSearch] = useState('');
@@ -49,7 +51,7 @@ export const Users = () => {
     { header: 'Role', cell: (u) => roleName[u.role] },
     { header: 'Department', cell: (u) => departments.find((d) => d.id === u.departmentId)?.name ?? 'None' },
     { header: 'Status', cell: (u) => (u.invitePending && u.active ? <Badge tone="warn">Invited</Badge> : <ActiveBadge active={u.active} />) },
-    { header: 'Actions', cell: (u) => u.role === 'super_admin' && u.active ? <span className="text-muted">None</span> : <span className="flex flex-wrap gap-1">
+    { header: 'Actions', cell: (u) => u.id === me?.id ? <span className="text-muted">None</span> : <span className="flex flex-wrap gap-1">
       {isStaff(u.role) && <Button variant="ghost" size="sm" aria-label={`Edit ${u.fullName}`} onClick={() => open({ ...u, departmentId: u.departmentId ?? '' })}>Edit</Button>}
       {u.invitePending && u.active && <Button variant="ghost" size="sm" aria-label={`Resend invite to ${u.fullName}`} onClick={() => resend(u.id)}>Resend invite</Button>}
       <Button variant="ghost" size="sm" aria-label={`${u.active ? 'Deactivate' : 'Activate'} ${u.fullName}`} onClick={() => update({ id: u.id, body: { active: !u.active } })}>{u.active ? 'Deactivate' : 'Activate'}</Button>
