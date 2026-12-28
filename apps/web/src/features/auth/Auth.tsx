@@ -10,6 +10,7 @@ import { Input, Select } from '../../components/ui/Field';
 import { home, roleName } from '../../lib/format';
 import { landing, useAccount, useForgotPasswordMutation, useGetWardsQuery, useLoginMutation, useRegisterMutation, useResendVerificationMutation, useResetPasswordMutation, useVerifyEmailMutation } from '../account/api';
 import { FormError, Frame } from '../account/Frame';
+import { useAcceptInviteMutation } from '../manage/api';
 
 const DemoEntry = () => {
   const db = useDb();
@@ -145,6 +146,25 @@ export const VerifyEmail = () => {
           ))}
         </div>
       )}
+    </Frame>
+  );
+};
+
+export const AcceptInvite = () => {
+  const token = useSearchParams()[0].get('token');
+  const [accept, { error, isLoading, isSuccess }] = useAcceptInviteMutation();
+  const { register, handleSubmit, formState: { errors } } = useForm({ resolver: zodResolver(newPassword) });
+  return (
+    <Frame title="Set your password">
+      {isSuccess ? <p>Your account is ready. <Link className="link" to="/login">Log in</Link></p>
+        : !token ? <p>This link is incomplete. Ask your administrator for a new invite.</p> : (
+          <form noValidate className="flex flex-col gap-4" onSubmit={handleSubmit((v) => accept({ token, password: v.password }))}>
+            <FormError error={error} />
+            <Input label="New password" type="password" autoComplete="new-password" hint="At least 8 characters." error={errors.password?.message} {...register('password')} />
+            <Input label="Confirm password" type="password" autoComplete="new-password" error={errors.confirm?.message} {...register('confirm')} />
+            <Button type="submit" loading={isLoading}>Set password</Button>
+          </form>
+        )}
     </Frame>
   );
 };

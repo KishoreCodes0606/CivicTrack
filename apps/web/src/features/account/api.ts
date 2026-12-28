@@ -100,8 +100,8 @@ export const useAccount = () => {
   return { user, loading: !user && isFetching };
 };
 
-/** Where a real account starts after signing in. Only citizens have a portal so far. */
-export const landing = (user: AccountUser) => (user.role === 'citizen' ? '/my' : '/account');
+/** Where a real account starts after signing in. Officers and field staff have no screens yet. */
+export const landing = (user: AccountUser) => (user.role === 'citizen' ? '/my' : user.role === 'super_admin' ? '/manage' : '/account');
 
 export const errorMessage = (error: unknown): string =>
   (error as { data?: { error?: { message?: string } } } | undefined)?.data?.error?.message

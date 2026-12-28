@@ -29,6 +29,7 @@ const ProfileForm = ({ user }: { user: AccountUser }) => {
         <Input label="Phone" inputMode="numeric" autoComplete="tel" error={errors.phone?.message} {...register('phone')} />
         {user.role === 'citizen' && wards.data && (
           <Select label="Ward" error={errors.areaId?.message} {...register('areaId')}>
+            {user.areaId && !wards.data.some((w) => w.id === user.areaId) && <option value={user.areaId}>Current ward (no longer offered)</option>}
             {wards.data.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
           </Select>
         )}
@@ -73,7 +74,9 @@ export const AccountPage = () => {
   return (
     <div className="mx-auto max-w-4xl px-4 py-10">
       <h1 className="mb-2">My account</h1>
-      <p className="mb-5 text-muted">{user.role === 'citizen' ? <Link className="link" to="/my">Go to my reports</Link> : 'Tools for your role arrive in a later release.'}</p>
+      <p className="mb-5 text-muted">{user.role === 'citizen' ? <Link className="link" to="/my">Go to my reports</Link>
+        : user.role === 'super_admin' ? <Link className="link" to="/manage">Go to administration</Link>
+          : 'Tools for your role arrive in a later release.'}</p>
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <ProfileForm user={user} />
         <div className="flex flex-col gap-4">

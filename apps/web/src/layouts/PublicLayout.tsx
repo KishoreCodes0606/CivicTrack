@@ -15,6 +15,7 @@ export const PublicLayout = () => {
   const demo = useUser();
   const { user } = useAccount();
   const { pathname } = useLocation();
+  const portal = user?.role === 'citizen' ? (['/my', 'My reports'] as const) : user?.role === 'super_admin' ? (['/manage', 'Manage'] as const) : null;
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="sticky top-0 z-30 border-b border-white/10 bg-civic-900 text-white">
@@ -24,12 +25,12 @@ export const PublicLayout = () => {
             {links.map(([to, label]) => (
               <NavLink key={to} to={to} onClick={() => setOpen(false)} className={({ isActive }) => cn('flex min-h-11 items-center rounded-control px-3 text-sm', isActive ? 'font-semibold text-signal' : 'hover:bg-white/10')}>{label}</NavLink>
             ))}
-            {user?.role === 'citizen' && <Link to="/my" onClick={() => setOpen(false)} className="flex min-h-11 items-center rounded-control px-3 text-sm hover:bg-white/10 sm:hidden">My reports</Link>}
+            {portal && <Link to={portal[0]} onClick={() => setOpen(false)} className="flex min-h-11 items-center rounded-control px-3 text-sm hover:bg-white/10 sm:hidden">{portal[1]}</Link>}
           </nav>
           <div className="ml-auto flex items-center gap-1">
             <ThemeToggle />
             {demo && <Link to={home[demo.role]} className="hidden min-h-11 items-center whitespace-nowrap rounded-control px-3 text-sm hover:bg-white/10 sm:flex">Demo dashboard</Link>}
-            {user?.role === 'citizen' && <Link to="/my" className="hidden min-h-11 sm:flex items-center whitespace-nowrap rounded-control px-3 text-sm hover:bg-white/10">My reports</Link>}
+            {portal && <Link to={portal[0]} className="hidden min-h-11 sm:flex items-center whitespace-nowrap rounded-control px-3 text-sm hover:bg-white/10">{portal[1]}</Link>}
             <Link to={user ? '/account' : '/login'} className="flex min-h-11 items-center whitespace-nowrap rounded-control bg-white px-4 text-sm font-semibold text-civic-900">{user ? 'My account' : 'Log in'}</Link>
             <button type="button" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)} className="grid size-11 cursor-pointer place-items-center md:hidden">{open ? <X aria-hidden /> : <Menu aria-hidden />}</button>
           </div>

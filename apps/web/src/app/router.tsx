@@ -5,7 +5,10 @@ import { AdminOverview, Manage, SettingsPage } from '../features/admin/Admin';
 import { AccountPage } from '../features/account/AccountPage';
 import { MyComplaint, MyComplaints, MyNotifications, MyOverview, PortalLayout } from '../features/portal/Portal';
 import { ReportIssue } from '../features/portal/ReportIssue';
-import { ForgotPassword, Login, Register, ResetPassword, VerifyEmail } from '../features/auth/Auth';
+import { AuditLog, ManageLayout, ManageOverview, ManageSettings } from '../features/manage/Manage';
+import { Records } from '../features/manage/Records';
+import { Users as ManageUsers } from '../features/manage/Users';
+import { AcceptInvite, ForgotPassword, Login, Register, ResetPassword, VerifyEmail } from '../features/auth/Auth';
 import { CitizenOverview, FeedbackHistory, Report } from '../features/citizen/Citizen';
 import { ComplaintDetail } from '../features/complaints/ComplaintDetail';
 import { ComplaintList } from '../features/complaints/ComplaintList';
@@ -46,7 +49,14 @@ export const routes: RouteObject[] = [
           { path: '/explore', element: <Explore /> }, { path: '/track', element: <Track /> }, { path: '/login', element: <Login /> },
           { path: '/register', element: <Register /> }, { path: '/forgot-password', element: <ForgotPassword /> },
           { path: '/reset-password', element: <ResetPassword /> }, { path: '/verify-email', element: <VerifyEmail /> },
-          { path: '/account', element: <AccountPage /> },
+          { path: '/account', element: <AccountPage /> }, { path: '/accept-invite', element: <AcceptInvite /> },
+          { path: '/manage', element: <ManageLayout />, children: [
+            { index: true, element: <ManageOverview /> }, { path: 'users', element: <ManageUsers /> },
+            { path: 'departments', element: <Records key="departments" kind="departments" /> },
+            { path: 'categories', element: <Records key="categories" kind="categories" /> },
+            { path: 'areas', element: <Records key="areas" kind="areas" /> },
+            { path: 'settings', element: <ManageSettings /> }, { path: 'audit', element: <AuditLog /> },
+          ] },
           { path: '/my', element: <PortalLayout />, children: [
             { index: true, element: <MyOverview /> }, { path: 'report', element: <ReportIssue /> },
             { path: 'complaints', element: <MyComplaints /> }, { path: 'complaints/:id', element: <MyComplaint /> },
