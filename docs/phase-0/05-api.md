@@ -38,6 +38,8 @@ Roles: **P** public, **C** citizen, **O** officer, **S** staff, **A** super admi
 | `PATCH /complaints/:id/priority`, `/deadline` | O, A | 5 |
 | `POST /complaints/:id/assignments` (assign or reassign) | O, A | 5 |
 | `POST /complaints/:id/transfer-request` | O | 5 |
+| `POST /complaints/:id/transfer-request/decline` | A | 5 |
+| `GET /departments` | O, A | 5 |
 | `PATCH /complaints/:id/department` | A | 5 |
 | `GET /departments/:id/workload` | O, A | 5 |
 | `GET /assignments` | S | 6 |

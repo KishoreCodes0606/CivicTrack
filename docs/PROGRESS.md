@@ -7,7 +7,7 @@
 | 2 | Public website and authentication | Built; not yet run against a real database |
 | 3 | Citizen portal | Built; not yet run against Atlas or Cloudinary |
 | 4 | Super Admin | Built; not yet run against Atlas |
-| 5 | Department administration | Not started |
+| 5 | Department administration | Built; not yet run against Atlas |
 | 6 | Field staff portal | Not started |
 | 7 | Maps | Not started |
 | 8 | Notifications and real-time | Not started |
@@ -17,7 +17,7 @@
 
 ## Order change (27 Dec 2026)
 
-At the owner's request the whole frontend was built ahead of the backend. It runs on demo data stored in the browser (`apps/web/src/domain`), which follows the Phase 0 workflow rules. Phases 5 to 10 are **not** complete: officers and field staff can join by invite but cannot act on complaints, so complaints stay at Submitted, and there is no real-time delivery. Address search and reverse lookup moved to Phase 7.
+At the owner's request the whole frontend was built ahead of the backend. It runs on demo data stored in the browser (`apps/web/src/domain`), which follows the Phase 0 workflow rules. Phases 6 to 10 are **not** complete: field staff have no screens, so complaints stop at Assigned, and there is no real-time delivery. Address search and reverse lookup moved to Phase 7.
 
 Still to do on the frontend when the API arrives: replace the demo store with API calls, address search, and code splitting (the bundle is about 1.26 MB).
 
@@ -26,3 +26,4 @@ Still to do on the frontend when the API arrives: replace the demo store with AP
 - Add an email provider, and send mail without making the request wait, so response times do not reveal which addresses have accounts.
 - Set Express `trust proxy` to match the host, or everyone behind it shares one rate limit.
 - Run an upload and download against a real Cloudinary account. PDF delivery may need to be allowed in its security settings.
+- Decide whether successful log-ins should count towards the limit of 5 per 15 minutes. People behind one address share it.

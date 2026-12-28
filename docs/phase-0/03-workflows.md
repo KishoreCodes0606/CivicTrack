@@ -125,6 +125,8 @@ stateDiagram-v2
   Closed --> [*]
 ```
 
+A transfer to another department returns the complaint to `Submitted` and ends any assignment.
+
 Any transition not shown is refused with `409`. Every transition writes a `statusHistory` record in the same transaction.
 
 | To | Actor | Required |
