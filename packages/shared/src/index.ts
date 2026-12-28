@@ -75,3 +75,50 @@ export type ComplaintRecord = ComplaintSummary & {
 export type TimelineEntry = { status: ComplaintStatus; remarks: string; at: string };
 export type DashboardSummary = { total: number; waiting: number; inProgress: number; resolved: number; recent: ComplaintSummary[] };
 export type AppNotification = { id: string; title: string; message: string; complaintId: string | null; read: boolean; at: string };
+
+// Administration.
+const name = z.string().trim().min(2, 'Use at least 2 characters.').max(80, 'Use at most 80 characters.');
+const id = z.string().min(1, 'Choose one.');
+const ids = z.array(id).max(200);
+const hours = z.number().int('Use whole hours.').min(1, 'Use at least 1 hour.').max(8760, 'Use at most one year.');
+const days = z.number().int('Use whole days.').min(1, 'Use at least 1 day.').max(365, 'Use at most one year.');
+
+export const STAFF_ROLES = ['dept_admin', 'field_staff'] as const;
+export const AREA_TYPES = ['region', 'zone', 'ward', 'locality'] as const;
+export type AreaType = (typeof AREA_TYPES)[number];
+
+export const inviteUserSchema = z.object({
+  fullName, email, departmentId: id, areaIds: ids.optional(),
+  role: z.enum(STAFF_ROLES, 'Choose officer or field staff.'),
+});
+export const updateUserSchema = inviteUserSchema.extend({ phone: z.union([phone, z.literal('')]), active: z.boolean() }).partial();
+export const departmentSchema = z.object({
+  name, description: z.string().trim().max(300, 'Use at most 300 characters.'), areaIds: ids, headId: id.nullable(), active: z.boolean(),
+});
+const slaOverrides = z.object({ low: hours, medium: hours, high: hours, critical: hours }).partial();
+export const categorySchema = z.object({
+  name, departmentId: id, defaultPriority: z.enum(PRIORITIES), slaHours: slaOverrides, active: z.boolean(),
+});
+export const areaSchema = z.object({ name, type: z.enum(AREA_TYPES), parentId: id.nullable(), active: z.boolean() });
+export const settingsSchema = z.object({
+  slaHours: z.object({ low: hours, medium: hours, high: hours, critical: hours }),
+  level2AfterHours: hours, autoCloseDays: days, reopenWindowDays: days,
+  maxReopens: z.number().int().min(0, 'Use 0 or more.').max(10, 'Use at most 10.'),
+});
+
+export type InviteUserInput = z.infer<typeof inviteUserSchema>;
+export type UpdateUserInput = z.infer<typeof updateUserSchema>;
+export type DepartmentInput = z.infer<typeof departmentSchema>;
+export type CategoryInput = z.infer<typeof categorySchema>;
+export type AreaInput = z.infer<typeof areaSchema>;
+export type SystemSettingsValues = z.infer<typeof settingsSchema>;
+
+export type AdminUser = {
+  id: string; fullName: string; email: string; phone: string; role: Role; departmentId: string | null;
+  areaIds: string[]; active: boolean; invitePending: boolean;
+};
+export type AdminDepartment = DepartmentInput & { id: string };
+export type AdminCategory = CategoryInput & { id: string };
+export type AdminArea = AreaInput & { id: string };
+export type AuditEntry = { id: string; actor: string; action: string; entityType: string; entityId: string; before: unknown; after: unknown; at: string };
+export type AdminOverview = { users: number; departments: number; categories: number; wards: number; complaints: number };
