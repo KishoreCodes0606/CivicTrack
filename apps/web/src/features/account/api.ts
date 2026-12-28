@@ -1,0 +1,95 @@
+import type { AccountUser, ApiResponse, ChangePasswordInput, LoginInput, ProfileInput, RegisterInput, SessionPayload, Ward } from '@civictrack/shared';
+import { createApi, fetchBaseQuery, type BaseQueryFn, type FetchArgs, type FetchBaseQueryError } from '@reduxjs/toolkit/query/react';
+
+const baseUrl = `${window.location.origin}/api/v1`;
+
+// The access token is kept in memory only, so injected scripts cannot read it from storage.
+let accessToken: string | null = null;
+export const setAccessToken = (token: string | null) => { accessToken = token; };
+
+const raw = fetchBaseQuery({
+  baseUrl,
+  credentials: 'include',
+  prepareHeaders: (headers) => {
+    if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`);
+    return headers;
+  },
+});
+
+let refreshing: Promise<boolean> | null = null;
+
+const requestRefresh = async (): Promise<boolean> => {
+  try {
+    const res = await fetch(`${baseUrl}/auth/refresh`, { method: 'POST', credentials: 'include' });
+    if (!res.ok) return false;
+    accessToken = ((await res.json()) as { data: SessionPayload }).data.accessToken;
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * The server ends a session when a used refresh token comes back, so only one refresh may run at a time:
+ * the promise covers this tab, the browser lock covers the others.
+ */
+const refresh = () => {
+  refreshing ??= (navigator.locks ? navigator.locks.request('civictrack-refresh', requestRefresh) : requestRefresh())
+    .finally(() => { refreshing = null; });
+  return refreshing;
+};
+
+const baseQuery: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError> = async (args, context, extra) => {
+  const url = typeof args === 'string' ? args : args.url;
+  let result = await raw(args, context, extra);
+  if (result.error?.status === 401 && !url.startsWith('/auth/') && (await refresh())) result = await raw(args, context, extra);
+  if (result.data) {
+    const { data } = result.data as Extract<ApiResponse<unknown>, { success: true }>;
+    const token = (data as Partial<SessionPayload> | null)?.accessToken;
+    if (token) accessToken = token;
+    return { data };
+  }
+  return result;
+};
+
+const post = (url: string, body?: unknown): FetchArgs => ({ url, method: 'POST', body });
+
+export const api = createApi({
+  reducerPath: 'api',
+  baseQuery,
+  tagTypes: ['Me'],
+  endpoints: (build) => ({
+    getMe: build.query<AccountUser, void>({ query: () => '/me', providesTags: ['Me'] }),
+    getWards: build.query<Ward[], void>({ query: () => '/areas' }),
+    register: build.mutation<SessionPayload, RegisterInput>({ query: (body) => post('/auth/register', body), invalidatesTags: (r) => (r ? ['Me'] : []) }),
+    login: build.mutation<SessionPayload, LoginInput>({ query: (body) => post('/auth/login', body), invalidatesTags: (r) => (r ? ['Me'] : []) }),
+    logout: build.mutation<null, void>({
+      query: () => post('/auth/logout'),
+      async onQueryStarted(_, { dispatch, queryFulfilled }) {
+        await queryFulfilled.then(() => { accessToken = null; dispatch(api.util.resetApiState()); }).catch(() => {});
+      },
+    }),
+    verifyEmail: build.mutation<null, { token: string }>({ query: (body) => post('/auth/verify-email', body), invalidatesTags: ['Me'] }),
+    resendVerification: build.mutation<null, { email: string }>({ query: (body) => post('/auth/resend-verification', body) }),
+    forgotPassword: build.mutation<null, { email: string }>({ query: (body) => post('/auth/forgot-password', body) }),
+    resetPassword: build.mutation<null, { token: string; password: string }>({ query: (body) => post('/auth/reset-password', body), invalidatesTags: ['Me'] }),
+    updateProfile: build.mutation<AccountUser, ProfileInput>({ query: (body) => ({ url: '/me', method: 'PATCH', body }), invalidatesTags: ['Me'] }),
+    changePassword: build.mutation<null, ChangePasswordInput>({ query: (body) => post('/me/change-password', body) }),
+  }),
+});
+
+export const {
+  useGetMeQuery, useGetWardsQuery, useRegisterMutation, useLoginMutation, useLogoutMutation, useVerifyEmailMutation,
+  useResendVerificationMutation, useForgotPasswordMutation, useResetPasswordMutation, useUpdateProfileMutation, useChangePasswordMutation,
+} = api;
+
+/** The signed-in real account. A failed check counts as signed out, even if older data is cached. */
+export const useAccount = () => {
+  const { data, error, isFetching } = useGetMeQuery();
+  const user = error ? null : (data ?? null);
+  return { user, loading: !user && isFetching };
+};
+
+export const errorMessage = (error: unknown): string =>
+  (error as { data?: { error?: { message?: string } } } | undefined)?.data?.error?.message
+  ?? 'Cannot reach the server. Check that it is running and try again.';

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { useUser } from '../app/store';
 import { ThemeToggle } from '../components/shared/Theme';
+import { useAccount } from '../features/account/api';
 import { cn } from '../lib/cn';
 import { home } from '../lib/format';
 
@@ -11,7 +12,8 @@ const links = [['/about', 'About'], ['/how-it-works', 'How it works'], ['/explor
 
 export const PublicLayout = () => {
   const [open, setOpen] = useState(false);
-  const user = useUser();
+  const demo = useUser();
+  const { user } = useAccount();
   const { pathname } = useLocation();
   return (
     <div className="flex min-h-dvh flex-col">
@@ -25,7 +27,8 @@ export const PublicLayout = () => {
           </nav>
           <div className="ml-auto flex items-center gap-1">
             <ThemeToggle />
-            <Link to={user ? home[user.role] : '/login'} className="flex min-h-11 items-center whitespace-nowrap rounded-control bg-white px-4 text-sm font-semibold text-civic-900">{user ? 'Dashboard' : 'Log in'}</Link>
+            {demo && <Link to={home[demo.role]} className="hidden min-h-11 items-center whitespace-nowrap rounded-control px-3 text-sm hover:bg-white/10 sm:flex">Demo dashboard</Link>}
+            <Link to={user ? '/account' : '/login'} className="flex min-h-11 items-center whitespace-nowrap rounded-control bg-white px-4 text-sm font-semibold text-civic-900">{user ? 'My account' : 'Log in'}</Link>
             <button type="button" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)} className="grid size-11 cursor-pointer place-items-center md:hidden">{open ? <X aria-hidden /> : <Menu aria-hidden />}</button>
           </div>
         </div>

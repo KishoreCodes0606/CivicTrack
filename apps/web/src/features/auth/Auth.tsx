@@ -1,87 +1,85 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useState, type ReactNode } from 'react';
+import { emailSchema, loginSchema, registerSchema, resetPasswordSchema } from '@civictrack/shared';
 import { useForm } from 'react-hook-form';
-import { Link, Navigate, useLocation, useNavigate } from 'react-router';
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { z } from 'zod';
-import { mutate, signIn, useAppDispatch, useDb, useUser } from '../../app/store';
+import { signIn, useAppDispatch, useDb } from '../../app/store';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { Input, Select } from '../../components/ui/Field';
-import { useToast } from '../../components/ui/Toast';
 import { home, roleName } from '../../lib/format';
+import { useAccount, useForgotPasswordMutation, useGetWardsQuery, useLoginMutation, useRegisterMutation, useResendVerificationMutation, useResetPasswordMutation, useVerifyEmailMutation } from '../account/api';
+import { FormError, Frame } from '../account/Frame';
 
-const Frame = ({ title, children }: { title: string; children: ReactNode }) => (
-  <div className="mx-auto max-w-md px-4 py-10">
-    <h1 className="mb-2">{title}</h1>
-    <p className="mb-5 rounded-control bg-warn-50 p-3 text-sm text-warn-700">Demo mode: everything stays in this browser. Passwords are not stored or checked, so do not type a real one.</p>
-    <Card>{children}</Card>
-  </div>
-);
-
-const email = z.email('Enter a valid email address.');
-const password = z.string().min(8, 'Use at least 8 characters.');
-
-export const Login = () => {
-  const db = useDb();
-  const user = useUser();
-  const dispatch = useAppDispatch();
-  const from = (useLocation().state as { from?: string } | null)?.from;
-  const { register, handleSubmit, setError, formState: { errors } } = useForm({ resolver: zodResolver(z.object({ email, password })) });
-  if (user) return <Navigate to={from?.startsWith(home[user.role]) ? from : home[user.role]} replace />;
-
-  const enter = (address: string) => {
-    const match = db.users.find((u) => u.email === address.toLowerCase() && u.active);
-    if (match) dispatch(signIn(match.id));
-    else setError('email', { message: 'No active account uses this email.' });
-  };
-  return (
-    <Frame title="Log in">
-      <form noValidate className="flex flex-col gap-4" onSubmit={handleSubmit((v) => enter(v.email))}>
-        <Input label="Email" type="email" autoComplete="email" error={errors.email?.message} {...register('email')} />
-        <Input label="Password" type="password" autoComplete="off" error={errors.password?.message} {...register('password')} />
-        <Button type="submit">Log in</Button>
-      </form>
-      <p className="mt-3 flex justify-between text-sm"><Link className="link" to="/forgot-password">Forgot password?</Link><Link className="link" to="/register">Create an account</Link></p>
-      <h2 className="mb-2 mt-6 text-base">Or enter as a demo user</h2>
-      <div className="grid grid-cols-2 gap-2">
-        {(['citizen', 'staff', 'officer', 'admin'] as const).map((k) => {
-          const demo = db.users.find((u) => u.email === `${k}@demo.test`)!;
-          return <Button key={k} variant="secondary" disabled={!demo.active} onClick={() => enter(demo.email)}>{roleName[demo.role]}</Button>;
-        })}
-      </div>
-    </Frame>
-  );
-};
-
-const signup = z.object({
-  name: z.string().trim().min(2, 'Enter your full name.'), email, phone: z.string().regex(/^\d{10}$/, 'Enter a 10-digit phone number.'),
-  areaId: z.string().min(1, 'Choose your ward.'), password, confirm: z.string(),
-}).refine((v) => v.password === v.confirm, { path: ['confirm'], message: 'The passwords do not match.' });
-
-export const Register = () => {
+const DemoEntry = () => {
   const db = useDb();
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
-  const toast = useToast();
-  const { register, handleSubmit, setError, formState: { errors } } = useForm({ resolver: zodResolver(signup) });
+  const from = (useLocation().state as { from?: string } | null)?.from;
+  return (
+    <Card className="mt-6">
+      <h2 className="mb-2 text-base">Demo mode</h2>
+      <p className="mb-3 rounded-control bg-warn-50 p-3 text-sm text-warn-700">Try any role with invented data. Nothing here is sent to the server or linked to a real account.</p>
+      <div className="grid grid-cols-2 gap-2">
+        {(['citizen', 'staff', 'officer', 'admin'] as const).map((k) => {
+          const demo = db.users.find((u) => u.email === `${k}@demo.test`)!;
+          return (
+            <Button key={k} variant="secondary" disabled={!demo.active} onClick={() => {
+              dispatch(signIn(demo.id));
+              navigate(from?.startsWith(home[demo.role]) ? from : home[demo.role]);
+            }}>{roleName[demo.role]}</Button>
+          );
+        })}
+      </div>
+    </Card>
+  );
+};
+
+export const Login = () => {
+  const { user } = useAccount();
+  const [login, { error, isLoading }] = useLoginMutation();
+  const { register, handleSubmit, formState: { errors } } = useForm({ resolver: zodResolver(loginSchema) });
+  if (user) return <Navigate to="/account" replace />;
+  return (
+    <div className="mx-auto max-w-md px-4 py-10">
+      <h1 className="mb-5">Log in</h1>
+      <Card>
+        <form noValidate className="flex flex-col gap-4" onSubmit={handleSubmit((v) => login(v))}>
+          <FormError error={error} />
+          <Input label="Email" type="email" autoComplete="email" error={errors.email?.message} {...register('email')} />
+          <Input label="Password" type="password" autoComplete="current-password" error={errors.password?.message} {...register('password')} />
+          <Button type="submit" loading={isLoading}>Log in</Button>
+        </form>
+        <p className="mt-3 flex justify-between text-sm"><Link className="link" to="/forgot-password">Forgot password?</Link><Link className="link" to="/register">Create an account</Link></p>
+      </Card>
+      <DemoEntry />
+    </div>
+  );
+};
+
+const mismatch = { path: ['confirm'], message: 'The passwords do not match.' };
+const signup = registerSchema.extend({ confirm: z.string() }).refine((v) => v.password === v.confirm, mismatch);
+
+export const Register = () => {
+  const { user } = useAccount();
+  const wards = useGetWardsQuery();
+  const [create, { error, isLoading }] = useRegisterMutation();
+  const { register, handleSubmit, formState: { errors } } = useForm({ resolver: zodResolver(signup) });
+  if (user) return <Navigate to="/account" replace />;
   return (
     <Frame title="Create a citizen account">
-      <form noValidate className="flex flex-col gap-4" onSubmit={handleSubmit((v) => {
-        const address = v.email.toLowerCase();
-        if (db.users.some((u) => u.email === address)) return setError('email', { message: 'This email already has an account.' });
-        const id = `u-${Date.now().toString(36)}`;
-        dispatch(mutate((d) => { d.users.push({ id, name: v.name, email: address, phone: v.phone, areaId: v.areaId, role: 'citizen', active: true, verified: false, createdAt: new Date().toISOString() }); }));
-        dispatch(signIn(id));
-        toast('Account created. Verify your email from your profile to report issues.');
-        navigate('/citizen/profile');
-      })}>
-        <Input label="Full name" autoComplete="name" error={errors.name?.message} {...register('name')} />
+      <form noValidate className="flex flex-col gap-4" onSubmit={handleSubmit(({ confirm: _, ...v }) => create(v))}>
+        <FormError error={error ?? wards.error} />
+        <Input label="Full name" autoComplete="name" error={errors.fullName?.message} {...register('fullName')} />
         <Input label="Email" type="email" autoComplete="email" error={errors.email?.message} {...register('email')} />
         <Input label="Phone" inputMode="numeric" autoComplete="tel" error={errors.phone?.message} {...register('phone')} />
-        <Select label="Ward" error={errors.areaId?.message} {...register('areaId')}><option value="">Choose a ward</option>{db.areas.filter((a) => a.type === 'ward' && a.active).map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</Select>
-        <Input label="Password" type="password" autoComplete="off" error={errors.password?.message} {...register('password')} />
-        <Input label="Confirm password" type="password" autoComplete="off" error={errors.confirm?.message} {...register('confirm')} />
-        <Button type="submit">Create account</Button>
+        <Select key={wards.data?.length ?? 0} label="Ward" error={errors.areaId?.message} {...register('areaId')}>
+          <option value="">Choose a ward</option>
+          {wards.data?.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
+        </Select>
+        <Input label="Password" type="password" autoComplete="new-password" hint="At least 8 characters." error={errors.password?.message} {...register('password')} />
+        <Input label="Confirm password" type="password" autoComplete="new-password" error={errors.confirm?.message} {...register('confirm')} />
+        <Button type="submit" loading={isLoading}>Create account</Button>
       </form>
       <p className="mt-3 text-sm">Already registered? <Link className="link" to="/login">Log in</Link></p>
     </Frame>
@@ -89,15 +87,63 @@ export const Register = () => {
 };
 
 export const ForgotPassword = () => {
-  const [sent, setSent] = useState('');
-  const { register, handleSubmit, formState: { errors } } = useForm({ resolver: zodResolver(z.object({ email })) });
+  const [send, { error, isLoading, isSuccess, originalArgs }] = useForgotPasswordMutation();
+  const { register, handleSubmit, formState: { errors } } = useForm({ resolver: zodResolver(emailSchema) });
   return (
     <Frame title="Reset your password">
-      {sent ? <p>Demo mode sends no email. With the server connected, a reset link would go to <strong>{sent}</strong> if an account exists. <Link className="link" to="/login">Back to log in</Link></p> : (
-        <form noValidate className="flex flex-col gap-4" onSubmit={handleSubmit((v) => setSent(v.email))}>
-          <Input label="Email" type="email" error={errors.email?.message} {...register('email')} />
-          <Button type="submit">Send reset link</Button>
+      {isSuccess ? <p>If an account uses <strong>{originalArgs?.email}</strong>, a reset link is on its way. It works for 30 minutes. <Link className="link" to="/login">Back to log in</Link></p> : (
+        <form noValidate className="flex flex-col gap-4" onSubmit={handleSubmit((v) => send(v))}>
+          <FormError error={error} />
+          <Input label="Email" type="email" autoComplete="email" error={errors.email?.message} {...register('email')} />
+          <Button type="submit" loading={isLoading}>Send reset link</Button>
         </form>
+      )}
+    </Frame>
+  );
+};
+
+const newPassword = resetPasswordSchema.pick({ password: true }).extend({ confirm: z.string() }).refine((v) => v.password === v.confirm, mismatch);
+
+export const ResetPassword = () => {
+  const token = useSearchParams()[0].get('token');
+  const [reset, { error, isLoading, isSuccess }] = useResetPasswordMutation();
+  const { register, handleSubmit, formState: { errors } } = useForm({ resolver: zodResolver(newPassword) });
+  return (
+    <Frame title="Choose a new password">
+      {isSuccess ? <p>Your password is changed and other sessions are logged out. <Link className="link" to="/login">Log in</Link></p>
+        : !token ? <p>This link is incomplete. <Link className="link" to="/forgot-password">Ask for a new one</Link></p> : (
+          <form noValidate className="flex flex-col gap-4" onSubmit={handleSubmit((v) => reset({ token, password: v.password }))}>
+            <FormError error={error} />
+            <Input label="New password" type="password" autoComplete="new-password" error={errors.password?.message} {...register('password')} />
+            <Input label="Confirm password" type="password" autoComplete="new-password" error={errors.confirm?.message} {...register('confirm')} />
+            <Button type="submit" loading={isLoading}>Change password</Button>
+            {error && <Link className="link text-sm" to="/forgot-password">Ask for a new link</Link>}
+          </form>
+        )}
+    </Frame>
+  );
+};
+
+/** A button, not an automatic call, so mail scanners that open links do not use them up. */
+export const VerifyEmail = () => {
+  const token = useSearchParams()[0].get('token');
+  const [verify, check] = useVerifyEmailMutation();
+  const [resend, resent] = useResendVerificationMutation();
+  const { register, handleSubmit, formState: { errors } } = useForm({ resolver: zodResolver(emailSchema) });
+  return (
+    <Frame title="Verify your email">
+      {check.isSuccess ? <p>Your email is verified. <Link className="link" to="/account">Go to my account</Link></p> : (
+        <div className="flex flex-col gap-4">
+          <FormError error={check.error} />
+          {token && !check.error && <Button loading={check.isLoading} onClick={() => verify({ token })}>Verify my email</Button>}
+          {(!token || check.error) && (resent.isSuccess ? <p>If that account still needs verifying, a new link is on its way.</p> : (
+            <form noValidate className="flex flex-col gap-4" onSubmit={handleSubmit((v) => resend(v))}>
+              <FormError error={resent.error} />
+              <Input label="Email" type="email" autoComplete="email" error={errors.email?.message} {...register('email')} />
+              <Button type="submit" loading={resent.isLoading}>Send a new link</Button>
+            </form>
+          ))}
+        </div>
       )}
     </Frame>
   );

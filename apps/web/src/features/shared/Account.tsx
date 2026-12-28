@@ -78,7 +78,7 @@ export const Profile = () => {
           <p className="text-sm">{roleName[user.role]}</p>
           <Badge tone={user.verified ? 'success' : 'warn'}>{user.verified ? 'Email verified' : 'Email not verified'}</Badge>
           {!user.verified && <Button size="sm" onClick={() => save({ verified: true }, 'Email marked as verified (demo)')}>Verify email (demo)</Button>}
-          <p className="text-sm text-muted">Password change arrives with the server: demo mode stores no passwords.</p>
+          <p className="text-sm text-muted">Demo users have no password. Real accounts change theirs under My account.</p>
           <Button variant="secondary" size="sm" onClick={() => window.confirm('Reset all demo data? Your changes in this browser will be lost.') && dispatch(reset())}>Reset demo data</Button>
         </Card>
       </div>

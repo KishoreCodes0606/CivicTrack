@@ -2,7 +2,8 @@ import { BarChart3, Bell, Building2, ClipboardList, Gauge, History, Home, Map, P
 import { createBrowserRouter, type RouteObject } from 'react-router';
 import type { Role } from '@civictrack/shared';
 import { AdminOverview, Manage, SettingsPage } from '../features/admin/Admin';
-import { ForgotPassword, Login, Register } from '../features/auth/Auth';
+import { AccountPage } from '../features/account/AccountPage';
+import { ForgotPassword, Login, Register, ResetPassword, VerifyEmail } from '../features/auth/Auth';
 import { CitizenOverview, FeedbackHistory, Report } from '../features/citizen/Citizen';
 import { ComplaintDetail } from '../features/complaints/ComplaintDetail';
 import { ComplaintList } from '../features/complaints/ComplaintList';
@@ -32,7 +33,7 @@ const portal = (role: Role, base: string, pages: Page[], detail?: string): Route
 const notifications: Page = { path: 'notifications', label: 'Notifications', icon: Bell, element: <Notifications /> };
 const profile: Page = { path: 'profile', label: 'Profile', icon: User, element: <Profile /> };
 
-export const router = createBrowserRouter([
+export const routes: RouteObject[] = [
   {
     errorElement: <ErrorPage />,
     children: [
@@ -42,6 +43,8 @@ export const router = createBrowserRouter([
           { path: '/', element: <Landing /> }, { path: '/about', element: <About /> }, { path: '/how-it-works', element: <HowItWorks /> },
           { path: '/explore', element: <Explore /> }, { path: '/track', element: <Track /> }, { path: '/login', element: <Login /> },
           { path: '/register', element: <Register /> }, { path: '/forgot-password', element: <ForgotPassword /> },
+          { path: '/reset-password', element: <ResetPassword /> }, { path: '/verify-email', element: <VerifyEmail /> },
+          { path: '/account', element: <AccountPage /> },
         ],
       },
       portal('citizen', '/citizen', [
@@ -82,4 +85,6 @@ export const router = createBrowserRouter([
       { path: '*', element: <NotFoundPage /> },
     ],
   },
-]);
+];
+
+export const router = createBrowserRouter(routes);
