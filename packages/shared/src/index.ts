@@ -42,7 +42,7 @@ export type ProfileInput = z.infer<typeof profileSchema>;
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
 
 export type AccountUser = {
-  id: string; fullName: string; email: string; phone: string; role: Role; areaId: string | null; emailVerified: boolean;
+  id: string; fullName: string; email: string; phone: string; role: Role; areaId: string | null; departmentId: string | null; emailVerified: boolean;
 };
 export type Ward = { id: string; name: string };
 export type SessionPayload = { accessToken: string; user: AccountUser };

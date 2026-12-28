@@ -76,6 +76,7 @@ export const AccountPage = () => {
       <h1 className="mb-2">My account</h1>
       <p className="mb-5 text-muted">{user.role === 'citizen' ? <Link className="link" to="/my">Go to my reports</Link>
         : user.role === 'super_admin' ? <Link className="link" to="/manage">Go to administration</Link>
+          : user.role === 'dept_admin' ? <Link className="link" to="/office">Go to my department</Link>
           : 'Tools for your role arrive in a later release.'}</p>
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <ProfileForm user={user} />

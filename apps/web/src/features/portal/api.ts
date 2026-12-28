@@ -1,11 +1,11 @@
-import type { ApiMeta, AppNotification, Category, ComplaintRecord, ComplaintStatus, ComplaintSummary, DashboardSummary, TimelineEntry } from '@civictrack/shared';
+import type { ApiMeta, AppNotification, Category, ComplaintRecord, ComplaintStatus, ComplaintSummary, DashboardSummary, Priority, TimelineEntry } from '@civictrack/shared';
 import { api } from '../account/api';
 
 export const portalApi = api.injectEndpoints({
   endpoints: (build) => ({
     getCategories: build.query<Category[], void>({ query: () => '/categories' }),
     getSummary: build.query<DashboardSummary, void>({ query: () => '/dashboard/summary', providesTags: ['Complaints'] }),
-    getComplaints: build.query<{ items: ComplaintSummary[]; meta: ApiMeta }, { page: number; status?: ComplaintStatus }>({
+    getComplaints: build.query<{ items: ComplaintSummary[]; meta: ApiMeta }, { page: number; status?: ComplaintStatus; priority?: Priority; search?: string; transfer?: 'pending' }>({
       query: (params) => ({ url: '/complaints', params }), providesTags: ['Complaints'],
     }),
     getComplaint: build.query<ComplaintRecord, string>({ query: (id) => `/complaints/${encodeURIComponent(id)}`, providesTags: ['Complaints'] }),

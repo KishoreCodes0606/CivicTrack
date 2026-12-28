@@ -11,5 +11,6 @@ export const presentUser = (user: UserDoc): AccountUser => ({
   phone: user.phone ?? '',
   role: user.role,
   areaId: user.administrativeAreaId ? String(user.administrativeAreaId) : null,
+  departmentId: user.departmentId ? String(user.departmentId) : null,
   emailVerified: user.emailVerified,
 });

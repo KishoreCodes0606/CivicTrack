@@ -33,7 +33,7 @@ export const PortalLayout = () => {
           <NavLink key={to} to={to} end={to === '/my'} className={({ isActive }) => cn('flex min-h-11 items-center whitespace-nowrap border-b-2 px-3 text-sm', isActive ? 'border-teal-600 font-semibold' : 'border-transparent text-muted')}>{label}</NavLink>
         ))}
       </nav>
-      <p className="mb-5 rounded-control bg-tint p-3 text-sm">Reports are saved on the server. Officials cannot act on them yet, so they stay at Submitted for now.</p>
+      <p className="mb-5 rounded-control bg-tint p-3 text-sm">Your department reviews each report and assigns it. Updates on the work itself arrive in a later release.</p>
       <Outlet />
     </div>
   );
@@ -105,7 +105,7 @@ export const MyComplaints = () => {
   );
 };
 
-const AttachmentView = ({ complaintId, file }: { complaintId: string; file: Attachment }) => {
+export const AttachmentView = ({ complaintId, file }: { complaintId: string; file: Attachment }) => {
   const { data: url, error } = useGetAttachmentQuery({ complaintId, attachmentId: file.id });
   if (error) return <p className="text-sm text-danger-700">{file.name} could not be loaded.</p>;
   if (!url) return <Spinner />;
@@ -124,6 +124,7 @@ export const MyComplaint = () => {
     <>
       <PageHeader title={c.title} description={`Tracking ID ${c.id}`} />
       <div className="mb-4 flex flex-wrap gap-2"><StatusBadge status={c.status} /><PriorityBadge priority={c.priority} /></div>
+      {c.rejectionReason && <p className="mb-4 rounded-control bg-warn-50 p-3 text-sm text-warn-700">Rejected: {c.rejectionReason}</p>}
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <Card className="flex flex-col gap-3">
           <h2>Details</h2>
@@ -143,7 +144,7 @@ export const MyComplaint = () => {
   );
 };
 
-export const MyNotifications = () => {
+export const MyNotifications = ({ base = '/my/complaints' }: { base?: string }) => {
   const { data, error } = useGetNotificationsQuery();
   const [read] = useReadNotificationMutation();
   const [readAll] = useReadAllNotificationsMutation();
@@ -151,12 +152,12 @@ export const MyNotifications = () => {
     <>
       <PageHeader title="Notifications" description={data && `${data.filter((n) => !n.read).length} unread`} action={<Button variant="secondary" size="sm" onClick={() => readAll()}>Mark all read</Button>} />
       <FormError error={error} />
-      {!data ? !error && <Loading /> : data.length === 0 ? <EmptyState icon={BellOff} title="You are up to date" description="Updates on your reports appear here." /> : (
+      {!data ? !error && <Loading /> : data.length === 0 ? <EmptyState icon={BellOff} title="You are up to date" description="Updates on complaints appear here." /> : (
         <ul className="flex flex-col gap-2">{data.map((n) => (
           <li key={n.id}>
             <Card className={cn('flex flex-wrap items-center gap-3', !n.read && 'border-l-4 border-l-teal-600')}>
               <div className="min-w-0 flex-1"><h3>{n.title}{!n.read && <span className="sr-only"> (unread)</span>}</h3><p className="text-sm">{n.message}</p><p className="text-xs text-muted">{dateTime(n.at)}</p></div>
-              {n.complaintId && <Link className="link text-sm" to={`/my/complaints/${n.complaintId}`} onClick={() => { if (!n.read) void read(n.id); }}>Open</Link>}
+              {n.complaintId && <Link className="link text-sm" to={`${base}/${n.complaintId}`} onClick={() => { if (!n.read) void read(n.id); }}>Open</Link>}
               {!n.read && <Button variant="ghost" size="sm" onClick={() => read(n.id)}>Mark read</Button>}
             </Card>
           </li>

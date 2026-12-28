@@ -15,7 +15,7 @@ export const PublicLayout = () => {
   const demo = useUser();
   const { user } = useAccount();
   const { pathname } = useLocation();
-  const portal = user?.role === 'citizen' ? (['/my', 'My reports'] as const) : user?.role === 'super_admin' ? (['/manage', 'Manage'] as const) : null;
+  const portal = user?.role === 'citizen' ? (['/my', 'My reports'] as const) : user?.role === 'super_admin' ? (['/manage', 'Manage'] as const) : user?.role === 'dept_admin' ? (['/office', 'Department'] as const) : null;
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="sticky top-0 z-30 border-b border-white/10 bg-civic-900 text-white">

@@ -5,6 +5,7 @@ import { AdminOverview, Manage, SettingsPage } from '../features/admin/Admin';
 import { AccountPage } from '../features/account/AccountPage';
 import { MyComplaint, MyComplaints, MyNotifications, MyOverview, PortalLayout } from '../features/portal/Portal';
 import { ReportIssue } from '../features/portal/ReportIssue';
+import { OfficeLayout, OfficeOverview, OfficeStaff, OfficialComplaint, OfficialQueue } from '../features/office/Office';
 import { AuditLog, ManageLayout, ManageOverview, ManageSettings } from '../features/manage/Manage';
 import { Records } from '../features/manage/Records';
 import { Users as ManageUsers } from '../features/manage/Users';
@@ -50,11 +51,18 @@ export const routes: RouteObject[] = [
           { path: '/register', element: <Register /> }, { path: '/forgot-password', element: <ForgotPassword /> },
           { path: '/reset-password', element: <ResetPassword /> }, { path: '/verify-email', element: <VerifyEmail /> },
           { path: '/account', element: <AccountPage /> }, { path: '/accept-invite', element: <AcceptInvite /> },
+          { path: '/office', element: <OfficeLayout />, children: [
+            { index: true, element: <OfficeOverview /> }, { path: 'complaints', element: <OfficialQueue base="/office/complaints" /> },
+            { path: 'complaints/:id', element: <OfficialComplaint base="/office/complaints" /> },
+            { path: 'staff', element: <OfficeStaff /> }, { path: 'notifications', element: <MyNotifications base="/office/complaints" /> },
+          ] },
           { path: '/manage', element: <ManageLayout />, children: [
+            { path: 'complaints', element: <OfficialQueue base="/manage/complaints" /> }, { path: 'complaints/:id', element: <OfficialComplaint base="/manage/complaints" /> },
             { index: true, element: <ManageOverview /> }, { path: 'users', element: <ManageUsers /> },
             { path: 'departments', element: <Records key="departments" kind="departments" /> },
             { path: 'categories', element: <Records key="categories" kind="categories" /> },
             { path: 'areas', element: <Records key="areas" kind="areas" /> },
+            { path: 'notifications', element: <MyNotifications base="/manage/complaints" /> },
             { path: 'settings', element: <ManageSettings /> }, { path: 'audit', element: <AuditLog /> },
           ] },
           { path: '/my', element: <PortalLayout />, children: [

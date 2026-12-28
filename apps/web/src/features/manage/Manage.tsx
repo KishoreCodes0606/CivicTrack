@@ -14,7 +14,7 @@ import { FormError } from '../account/Frame';
 import { useGetAuditQuery, useGetOverviewQuery, useGetSettingsQuery, useSaveSettingsMutation } from './api';
 import { words } from './fields';
 
-const tabs = [['', 'Overview'], ['/users', 'Users'], ['/departments', 'Departments'], ['/categories', 'Categories'], ['/areas', 'Areas'], ['/settings', 'Settings'], ['/audit', 'Audit log']] as const;
+const tabs = [['', 'Overview'], ['/complaints', 'Complaints'], ['/users', 'Users'], ['/departments', 'Departments'], ['/categories', 'Categories'], ['/areas', 'Areas'], ['/settings', 'Settings'], ['/audit', 'Audit log'], ['/notifications', 'Notifications']] as const;
 
 /** Real Super Admin accounts only. The server checks the same on every request. */
 export const ManageLayout = () => {
@@ -45,7 +45,7 @@ export const ManageOverview = () => {
         { label: 'Departments', value: data.departments, icon: Building2, to: '/manage/departments' },
         { label: 'Categories', value: data.categories, icon: Tags, to: '/manage/categories' },
         { label: 'Wards', value: data.wards, icon: Map, to: '/manage/areas' },
-        { label: 'Complaints', value: data.complaints, icon: ClipboardList },
+        { label: 'Complaints', value: data.complaints, icon: ClipboardList, to: '/manage/complaints' },
       ]} />}
     </>
   );
