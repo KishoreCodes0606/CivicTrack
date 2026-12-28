@@ -71,6 +71,7 @@ export type ComplaintSummary = {
 export type Attachment = { id: string; kind: 'photo' | 'document'; name: string; size: number };
 export type ComplaintRecord = ComplaintSummary & {
   description: string; address: string; lat: number; lng: number; department: string; attachments: Attachment[];
+  rejectionReason: string | null; official?: OfficialDetails;
 };
 export type TimelineEntry = { status: ComplaintStatus; remarks: string; at: string };
 export type DashboardSummary = { total: number; waiting: number; inProgress: number; resolved: number; recent: ComplaintSummary[] };
@@ -122,3 +123,29 @@ export type AdminCategory = CategoryInput & { id: string };
 export type AdminArea = AreaInput & { id: string };
 export type AuditEntry = { id: string; actor: string; action: string; entityType: string; entityId: string; before: unknown; after: unknown; at: string };
 export type AdminOverview = { users: number; departments: number; categories: number; wards: number; complaints: number };
+
+// Department administration. Every action names the version the screen was showing.
+const version = z.number().int().min(0);
+const reason = z.string().trim().min(5, 'Give a reason of at least 5 characters.').max(500, 'Use at most 500 characters.');
+
+export const actionSchema = z.object({ version });
+export const rejectSchema = z.object({ version, reason, duplicateOf: z.string().trim().max(20).optional() });
+export const assignSchema = z.object({ version, employeeId: z.string().min(1, 'Choose a person.'), reason: reason.optional() });
+export const prioritySchema = z.object({ version, priority: z.enum(PRIORITIES) });
+export const deadlineSchema = z.object({ version, dueDate: z.iso.datetime('Choose a date and time.') });
+export const transferSchema = z.object({ version, departmentId: z.string().min(1, 'Choose a department.'), reason });
+export const moveSchema = z.object({ version, departmentId: z.string().min(1, 'Choose a department.') });
+export const declineSchema = z.object({ version, reason });
+
+export type ComplaintAction =
+  | 'review' | 'accept' | 'reject' | 'assign' | 'priority' | 'deadline' | 'requestTransfer' | 'transfer' | 'declineTransfer';
+
+/** Sent to officers and admins only. */
+export type OfficialDetails = {
+  version: number; citizenName: string; departmentId: string; acceptedAt: string | null; duplicateOf: string | null;
+  assignee: { id: string; name: string; active: boolean } | null;
+  transferRequest: { departmentId: string; department: string; reason: string; requestedBy: string } | null;
+  allowed: ComplaintAction[];
+};
+export type StaffLoad = { id: string; name: string; openTasks: number };
+export type DepartmentOption = { id: string; name: string };
