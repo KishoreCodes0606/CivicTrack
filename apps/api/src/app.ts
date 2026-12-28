@@ -8,6 +8,8 @@ import { errorHandler, notFound } from './middleware/error.js';
 import { categoriesAdmin, areasAdmin, departmentsAdmin } from './modules/admin/records.routes.js';
 import { auditRouter, overviewRouter, settingsRouter } from './modules/admin/system.routes.js';
 import { usersRouter } from './modules/admin/users.routes.js';
+import { actionsRouter } from './modules/complaints/actions.routes.js';
+import { departmentsRouter } from './modules/departments.routes.js';
 import { areasRouter } from './modules/areas/areas.routes.js';
 import { authRouter } from './modules/auth/auth.routes.js';
 import { categoriesRouter } from './modules/categories/categories.routes.js';
@@ -36,10 +38,14 @@ export const createApp = ({ clientOrigin, mailer = consoleMailer, secureCookies 
   app.use('/api/v1/me', meRouter(sessions));
   app.use('/api/v1/areas', areasRouter);
   const signedIn = authenticate(sessions);
-  const citizen = [signedIn, authorize('citizen')];
+  const officials = [signedIn, authorize('dept_admin', 'super_admin')];
+  const complainants = [signedIn, authorize('citizen', 'dept_admin', 'super_admin')];
   app.use('/api/v1/categories', signedIn, categoriesRouter);
-  app.use('/api/v1/complaints', citizen, complaintsRouter(storage));
-  app.use('/api/v1/dashboard', citizen, dashboardRouter);
+  app.use('/api/v1/complaints', complainants, complaintsRouter(storage));
+  // Admin-only actions also check the role on their own route.
+  app.use('/api/v1/complaints', officials, actionsRouter);
+  app.use('/api/v1/departments', officials, departmentsRouter);
+  app.use('/api/v1/dashboard', complainants, dashboardRouter);
   app.use('/api/v1/notifications', signedIn, notificationsRouter);
   const admin = [signedIn, authorize('super_admin')];
   app.use('/api/v1/admin/users', admin, usersRouter(mailer, clientOrigin));

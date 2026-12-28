@@ -8,7 +8,8 @@ import { StatusHistory } from '../../models/StatusHistory.js';
 import type { FileStorage } from '../../services/storage.js';
 import { AppError } from '../../utils/AppError.js';
 import { assertWard } from '../auth/auth.routes.js';
-import { getSettings } from '../settings/settings.js';
+import { slaHoursFor } from '../settings/settings.js';
+import { notify, officersFor } from './notify.js';
 import { checkFiles, discard, storeFiles } from './files.js';
 
 const PER_DAY = 10;
@@ -34,7 +35,7 @@ export const createComplaint = async (storage: FileStorage, citizenId: Types.Obj
   const attachments = await storeFiles(storage, await checkFiles(files));
   const now = new Date();
   const priority: Priority = category.defaultPriority;
-  const slaHours = (category.slaOverrides as Partial<Record<Priority, number>> | undefined)?.[priority] ?? (await getSettings()).slaHours[priority];
+  const slaHours = await slaHoursFor(category._id, priority);
   const complaintId = trackingId(now.getFullYear());
   try {
     // The complaint, its first history entry and the notification are written together or not at all.
@@ -50,6 +51,9 @@ export const createComplaint = async (storage: FileStorage, citizenId: Types.Obj
         recipientId: citizenId, title: 'Report received', message: `${complaintId}: ${input.title}`,
         notificationType: 'complaint_submitted', relatedComplaintCode: complaintId, eventKey: `submitted:${complaintId}`,
       }], { session });
+      await notify(await officersFor(category.departmentId, input.areaId, session), {
+        type: 'complaint_new', title: 'New complaint', code: complaintId, message: `${complaintId}: ${input.title}`, key: `new:${complaintId}`,
+      }, session);
       return made!;
     });
     return { complaint, created: true };

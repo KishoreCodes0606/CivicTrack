@@ -26,12 +26,26 @@ const schema = new Schema({
   attachments: [attachment],
   priority: { type: String, enum: PRIORITIES, required: true },
   status: { type: String, enum: COMPLAINT_STATUSES, default: 'submitted' },
+  version: { type: Number, default: 0 },
+  acceptedAt: { type: Date, default: null },
+  rejectionReason: { type: String, default: null },
+  duplicateOf: { type: String, default: null },
+  assignedEmployeeId: { type: Schema.Types.ObjectId, ref: 'User', default: null },
+  transferRequest: {
+    type: new Schema({
+      departmentId: { type: Schema.Types.ObjectId, ref: 'Department' },
+      reason: String,
+      requestedBy: { type: Schema.Types.ObjectId, ref: 'User' },
+    }, { _id: false }),
+    default: null,
+  },
   slaStartedAt: { type: Date, required: true },
   dueDate: { type: Date, required: true },
 }, { timestamps: true });
 
 schema.index({ citizenId: 1, createdAt: -1 });
 schema.index({ citizenId: 1, submissionId: 1 }, { unique: true });
+schema.index({ departmentId: 1, status: 1, dueDate: 1 });
 schema.index({ location: '2dsphere' });
 
 export const Complaint = model('Complaint', schema);

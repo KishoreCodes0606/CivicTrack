@@ -7,6 +7,7 @@ const schema = new Schema({
   newStatus: { type: String, enum: COMPLAINT_STATUSES, required: true },
   changedBy: { type: Schema.Types.ObjectId, ref: 'User', default: null },
   remarks: { type: String, default: '' },
+  internalRemarks: { type: String, default: '' },
   visibility: { type: String, enum: ['public', 'internal'], default: 'public' },
   timestamp: { type: Date, default: Date.now },
 });

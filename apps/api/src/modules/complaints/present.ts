@@ -33,5 +33,6 @@ export const present = (doc: any): ComplaintRecord => ({
   lng: doc.location.coordinates[0],
   lat: doc.location.coordinates[1],
   department: (doc.departmentId as Named<'departmentName'>)?.departmentName ?? '',
+  rejectionReason: doc.rejectionReason ?? null,
   attachments: doc.attachments.map((a: any) => ({ id: String(a._id), kind: a.type, name: a.name, size: a.size })),
 });

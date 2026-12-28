@@ -1,4 +1,4 @@
-import { COMPLAINT_STATUSES, type ApiResponse, type ComplaintRecord, type ComplaintSummary, type TimelineEntry } from '@civictrack/shared';
+import { COMPLAINT_STATUSES, PRIORITIES, type ApiResponse, type ComplaintRecord, type ComplaintSummary, type TimelineEntry } from '@civictrack/shared';
 import { Router, type Request } from 'express';
 import { z } from 'zod';
 import { Complaint } from '../../models/Complaint.js';
@@ -6,6 +6,9 @@ import { StatusHistory } from '../../models/StatusHistory.js';
 import type { FileStorage } from '../../services/storage.js';
 import { AppError } from '../../utils/AppError.js';
 import type { UserDoc } from '../auth/present.js';
+import { authorize } from '../../middleware/auth.js';
+import { detail } from './detail.js';
+import { scopeOf } from './scope.js';
 import { createComplaint } from './create.js';
 import { receiveFiles } from './files.js';
 import { present, summarise, withNames } from './present.js';
@@ -14,20 +17,23 @@ const listQuery = z.object({
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(50).default(10),
   status: z.enum(COMPLAINT_STATUSES).optional(),
+  priority: z.enum(PRIORITIES).optional(),
+  transfer: z.literal('pending').optional(),
+  search: z.string().trim().max(100).optional(),
 });
 
-/** Mounted behind authentication and the citizen check. Every query includes the owner. */
+/** Mounted behind authentication. Every query includes the caller's scope. */
 export const complaintsRouter = (storage: FileStorage): Router => {
   const router = Router();
   const userOf = (res: { locals: Record<string, unknown> }) => res.locals.user as UserDoc;
 
-  const own = async (req: Request, citizenId: unknown) => {
-    const found = await Complaint.findOne({ complaintId: String(req.params.id), citizenId: citizenId as string });
+  const visible = async (req: Request, user: UserDoc) => {
+    const found = await Complaint.findOne({ ...(await scopeOf(user)), complaintId: String(req.params.id) });
     if (!found) throw new AppError(404, 'NOT_FOUND', 'The requested resource does not exist.');
     return found;
   };
 
-  router.post('/', (_req, res, next) => {
+  router.post('/', authorize('citizen'), (_req, res, next) => {
     // Checked before any upload is read.
     if (!userOf(res).emailVerified) throw new AppError(403, 'EMAIL_NOT_VERIFIED', 'Verify your email before reporting an issue.');
     next();
@@ -39,10 +45,20 @@ export const complaintsRouter = (storage: FileStorage): Router => {
   });
 
   router.get('/', async (req, res) => {
-    const { page, limit, status } = listQuery.parse(req.query);
-    const filter = { citizenId: userOf(res)._id, ...(status && { status }) };
+    const { page, limit, status, priority, transfer, search } = listQuery.parse(req.query);
+    const user = userOf(res);
+    // Escaped, so what is typed is matched as text and never run as a pattern.
+    const text = search && new RegExp(search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+    const filter = {
+      $and: [await scopeOf(user), {
+        ...(status && { status }), ...(priority && { priority }), ...(transfer && { transferRequest: { $ne: null } }),
+        ...(text && { $or: [{ complaintId: text }, { title: text }] }),
+      }],
+    };
+    // Citizens see their newest first; officials see what is due soonest.
+    const order: Record<string, 1 | -1> = user.role === 'citizen' ? { createdAt: -1 } : { dueDate: 1 };
     const [found, total] = await Promise.all([
-      withNames(Complaint.find(filter).sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit)),
+      withNames(Complaint.find(filter).sort(order).skip((page - 1) * limit).limit(limit)),
       Complaint.countDocuments(filter),
     ]);
     const body: ApiResponse<ComplaintSummary[]> = { success: true, data: (found as unknown[]).map(summarise), meta: { page, limit, total } };
@@ -50,23 +66,29 @@ export const complaintsRouter = (storage: FileStorage): Router => {
   });
 
   router.get('/:id', async (req, res) => {
-    const found = await own(req, userOf(res)._id);
-    const body: ApiResponse<ComplaintRecord> = { success: true, data: present(await withNames(Complaint.findById(found._id))) };
+    const found = await visible(req, userOf(res));
+    const body: ApiResponse<ComplaintRecord> = { success: true, data: await detail(found._id, userOf(res)) };
     res.json(body);
   });
 
   router.get('/:id/timeline', async (req, res) => {
-    const found = await own(req, userOf(res)._id);
-    const entries = await StatusHistory.find({ complaintId: found._id, visibility: 'public' }).sort({ timestamp: 1 });
+    const user = userOf(res);
+    const found = await visible(req, user);
+    const official = user.role !== 'citizen';
+    const entries = await StatusHistory.find({ complaintId: found._id, ...(!official && { visibility: 'public' }) }).sort({ timestamp: 1 });
     const body: ApiResponse<TimelineEntry[]> = {
       success: true,
-      data: entries.map((e) => ({ status: e.newStatus, remarks: e.remarks, at: e.timestamp.toISOString() })),
+      data: entries.map((e) => ({
+        status: e.newStatus,
+        remarks: [e.remarks, official && e.internalRemarks].filter(Boolean).join('. '),
+        at: e.timestamp.toISOString(),
+      })),
     };
     res.json(body);
   });
 
   router.get('/:id/attachments/:attachmentId', async (req, res) => {
-    const found = await own(req, userOf(res)._id);
+    const found = await visible(req, userOf(res));
     const file = found.attachments.find((a) => String(a._id) === req.params.attachmentId);
     if (!file) throw new AppError(404, 'NOT_FOUND', 'The requested resource does not exist.');
     const content = await storage.read(file.publicId, file.type);
