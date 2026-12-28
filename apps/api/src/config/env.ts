@@ -9,6 +9,10 @@ const schema = z.object({
     .regex(/^mongodb(\+srv)?:\/\//, 'must start with mongodb:// or mongodb+srv://'),
   // An empty line in .env counts as not set.
   JWT_SECRET: z.preprocess((v) => v || undefined, z.string().min(32, 'must be at least 32 characters').optional()),
+  CLOUDINARY_URL: z.preprocess((v) => v || undefined, z.string().regex(/^cloudinary:\/\/[^:]+:[^@]+@[\w-]+$/, 'must look like cloudinary://KEY:SECRET@CLOUD_NAME').optional()),
+}).refine((env) => env.NODE_ENV !== 'production' || env.CLOUDINARY_URL, {
+  path: ['CLOUDINARY_URL'],
+  message: 'is required in production',
 }).refine((env) => env.NODE_ENV !== 'production', {
   path: ['NODE_ENV'],
   message: 'cannot be production yet: no email provider is configured',

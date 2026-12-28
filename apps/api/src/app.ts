@@ -1,17 +1,27 @@
 import { randomBytes } from 'node:crypto';
+import { resolve } from 'node:path';
 import cors from 'cors';
 import express, { type Express } from 'express';
 import helmet from 'helmet';
+import { authenticate, authorize } from './middleware/auth.js';
 import { errorHandler, notFound } from './middleware/error.js';
 import { areasRouter } from './modules/areas/areas.routes.js';
 import { authRouter } from './modules/auth/auth.routes.js';
+import { categoriesRouter } from './modules/categories/categories.routes.js';
+import { complaintsRouter } from './modules/complaints/complaints.routes.js';
+import { dashboardRouter } from './modules/dashboard/dashboard.routes.js';
 import { healthRouter } from './modules/health/health.routes.js';
 import { meRouter } from './modules/me/me.routes.js';
+import { notificationsRouter } from './modules/notifications/notifications.routes.js';
 import { consoleMailer, type Mailer } from './services/mailer.js';
+import { localStorageAt, type FileStorage } from './services/storage.js';
 
-type Options = { clientOrigin: string; mailer?: Mailer; secureCookies?: boolean; jwtSecret?: string };
+type Options = { clientOrigin: string; mailer?: Mailer; secureCookies?: boolean; jwtSecret?: string; storage?: FileStorage };
 
-export const createApp = ({ clientOrigin, mailer = consoleMailer, secureCookies = false, jwtSecret }: Options): Express => {
+// Resolves to apps/api/uploads from both src and dist.
+const uploads = resolve(import.meta.dirname, '../uploads');
+
+export const createApp = ({ clientOrigin, mailer = consoleMailer, secureCookies = false, jwtSecret, storage = localStorageAt(uploads) }: Options): Express => {
   // Without a configured secret, access tokens stop working at restart and are renewed from the refresh cookie.
   const sessions = { secureCookies, jwtSecret: jwtSecret ? new TextEncoder().encode(jwtSecret) : randomBytes(32) };
   const app = express();
@@ -22,6 +32,12 @@ export const createApp = ({ clientOrigin, mailer = consoleMailer, secureCookies 
   app.use('/api/v1/auth', authRouter({ mailer, clientOrigin, sessions }));
   app.use('/api/v1/me', meRouter(sessions));
   app.use('/api/v1/areas', areasRouter);
+  const signedIn = authenticate(sessions);
+  const citizen = [signedIn, authorize('citizen')];
+  app.use('/api/v1/categories', signedIn, categoriesRouter);
+  app.use('/api/v1/complaints', citizen, complaintsRouter(storage));
+  app.use('/api/v1/dashboard', citizen, dashboardRouter);
+  app.use('/api/v1/notifications', signedIn, notificationsRouter);
   app.use(notFound);
   app.use(errorHandler);
   return app;

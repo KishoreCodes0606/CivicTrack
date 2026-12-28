@@ -22,4 +22,10 @@ describe('parseEnv', () => {
   it('refuses production until a mail provider exists', () => {
     expect(() => parseEnv({ MONGODB_URI: 'mongodb://localhost/civictrack', NODE_ENV: 'production' })).toThrow(/email provider/);
   });
+
+  it('requires file storage in production and checks its form', () => {
+    const base = { MONGODB_URI: 'mongodb://localhost/civictrack' };
+    expect(() => parseEnv({ ...base, NODE_ENV: 'production' })).toThrow(/CLOUDINARY_URL/);
+    expect(() => parseEnv({ ...base, CLOUDINARY_URL: 'https://example.test' })).toThrow(/CLOUDINARY_URL/);
+  });
 });

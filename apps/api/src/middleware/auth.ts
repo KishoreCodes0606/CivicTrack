@@ -1,3 +1,4 @@
+import type { Role } from '@civictrack/shared';
 import type { RequestHandler } from 'express';
 import { User } from '../models/User.js';
 import { isLive, readAccessToken, type SessionConfig } from '../modules/auth/sessions.js';
@@ -14,5 +15,11 @@ export const authenticate = (config: SessionConfig): RequestHandler => async (re
   if (!user || !(await isLive(claims.familyId))) throw unauthenticated();
   res.locals.user = user;
   res.locals.familyId = claims.familyId;
+  next();
+};
+
+/** Use after authenticate. */
+export const authorize = (...roles: Role[]): RequestHandler => (_req, res, next) => {
+  if (!roles.includes((res.locals.user as { role: Role }).role)) throw new AppError(403, 'FORBIDDEN', 'Your account cannot do that.');
   next();
 };

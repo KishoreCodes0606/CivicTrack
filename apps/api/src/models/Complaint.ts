@@ -1,0 +1,37 @@
+import { COMPLAINT_STATUSES, PRIORITIES } from '@civictrack/shared';
+import { Schema, model } from 'mongoose';
+
+const attachment = new Schema({
+  publicId: { type: String, required: true },
+  type: { type: String, enum: ['photo', 'document'], required: true },
+  name: { type: String, required: true },
+  mimeType: { type: String, required: true },
+  size: { type: Number, required: true },
+});
+
+const schema = new Schema({
+  complaintId: { type: String, required: true, unique: true },
+  submissionId: { type: String, required: true },
+  citizenId: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+  categoryId: { type: Schema.Types.ObjectId, ref: 'Category', required: true },
+  departmentId: { type: Schema.Types.ObjectId, ref: 'Department', required: true },
+  administrativeAreaId: { type: Schema.Types.ObjectId, ref: 'AdministrativeArea', required: true },
+  title: { type: String, required: true },
+  description: { type: String, required: true },
+  address: { type: String, required: true },
+  location: {
+    type: { type: String, enum: ['Point'], required: true },
+    coordinates: { type: [Number], required: true }, // [longitude, latitude]
+  },
+  attachments: [attachment],
+  priority: { type: String, enum: PRIORITIES, required: true },
+  status: { type: String, enum: COMPLAINT_STATUSES, default: 'submitted' },
+  slaStartedAt: { type: Date, required: true },
+  dueDate: { type: Date, required: true },
+}, { timestamps: true });
+
+schema.index({ citizenId: 1, createdAt: -1 });
+schema.index({ citizenId: 1, submissionId: 1 }, { unique: true });
+schema.index({ location: '2dsphere' });
+
+export const Complaint = model('Complaint', schema);
