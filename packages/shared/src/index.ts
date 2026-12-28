@@ -46,3 +46,32 @@ export type AccountUser = {
 };
 export type Ward = { id: string; name: string };
 export type SessionPayload = { accessToken: string; user: AccountUser };
+
+export const FILE_LIMITS = {
+  photo: { count: 5, bytes: 5 * 1024 * 1024, types: ['image/jpeg', 'image/png', 'image/webp'] },
+  document: { count: 2, bytes: 10 * 1024 * 1024, types: ['application/pdf'] },
+} as const;
+
+export const complaintSchema = z.object({
+  title: z.string().trim().min(8, 'Use at least 8 characters.').max(100, 'Keep the title under 100 characters.'),
+  categoryId: z.string().min(1, 'Choose a category.'),
+  description: z.string().trim().min(20, 'Describe the problem in at least 20 characters.').max(2000, 'Keep it under 2000 characters.'),
+  areaId,
+  address: z.string().trim().min(5, 'Enter the street or a landmark.').max(200, 'Keep it under 200 characters.'),
+  lat: z.coerce.number().min(-90).max(90),
+  lng: z.coerce.number().min(-180).max(180),
+  submissionId: z.string().min(8).max(64),
+});
+export type ComplaintInput = z.infer<typeof complaintSchema>;
+
+export type Category = { id: string; name: string };
+export type ComplaintSummary = {
+  id: string; title: string; status: ComplaintStatus; priority: Priority; category: string; ward: string; createdAt: string; dueDate: string;
+};
+export type Attachment = { id: string; kind: 'photo' | 'document'; name: string; size: number };
+export type ComplaintRecord = ComplaintSummary & {
+  description: string; address: string; lat: number; lng: number; department: string; attachments: Attachment[];
+};
+export type TimelineEntry = { status: ComplaintStatus; remarks: string; at: string };
+export type DashboardSummary = { total: number; waiting: number; inProgress: number; resolved: number; recent: ComplaintSummary[] };
+export type AppNotification = { id: string; title: string; message: string; complaintId: string | null; read: boolean; at: string };
