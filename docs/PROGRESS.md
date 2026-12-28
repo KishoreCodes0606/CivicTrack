@@ -4,7 +4,7 @@
 |-------|------|--------|
 | 0 | Planning and architecture | Approved |
 | 1 | Initialization and design system | Built; database connection not yet verified |
-| 2 | Public website and authentication | Not started |
+| 2 | Public website and authentication | Built; not yet run against a real database |
 | 3 | Citizen portal | Not started |
 | 4 | Super Admin | Not started |
 | 5 | Department administration | Not started |
@@ -17,6 +17,11 @@
 
 ## Order change (27 Dec 2026)
 
-At the owner's request the whole frontend was built ahead of the backend. It runs on demo data stored in the browser (`apps/web/src/domain`), which follows the Phase 0 workflow rules. Phases 2 to 10 are **not** complete: no API, authentication, database storage, email or real-time delivery exists yet.
+At the owner's request the whole frontend was built ahead of the backend. It runs on demo data stored in the browser (`apps/web/src/domain`), which follows the Phase 0 workflow rules. Phases 3 to 10 are **not** complete: complaints, departments and staff have no API or database storage, and there is no real-time delivery.
 
-Still to do on the frontend when the API arrives: replace the demo store with API calls, real password and email flows, file uploads, address search, audit log view, and code splitting (the bundle is about 1.26 MB).
+Still to do on the frontend when the API arrives: replace the demo store with API calls, file uploads, address search, audit log view, and code splitting (the bundle is about 1.26 MB).
+
+## Before deployment
+
+- Add an email provider, and send mail without making the request wait, so response times do not reveal which addresses have accounts.
+- Set Express `trust proxy` to match the host, or everyone behind it shares one rate limit.

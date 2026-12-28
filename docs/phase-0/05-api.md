@@ -20,7 +20,8 @@ Roles: **P** public, **C** citizen, **O** officer, **S** staff, **A** super admi
 | `POST /auth/register`, `/login`, `/refresh`, `/logout` | P | 2 |
 | `POST /auth/verify-email`, `/resend-verification`, `/forgot-password`, `/reset-password` | P | 2 |
 | `GET, PATCH /me`; `POST /me/change-password` | * | 2 |
-| `GET /categories`, `/areas` | * | 3 |
+| `GET /areas` (wards) | P | 2 |
+| `GET /categories` | * | 3 |
 | `POST /complaints` | C | 3 |
 | `GET /complaints`, `GET /complaints/:id`, `GET /complaints/:id/timeline` | * | 3 |
 | `GET /dashboard/summary` (shape depends on role) | * | 3-6 |
