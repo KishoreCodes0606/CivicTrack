@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { createApp } from './app.js';
@@ -21,5 +22,9 @@ describe('api foundation', () => {
     const res = await request(app).post('/api/v1/health').set('Content-Type', 'application/json').send('{bad');
     expect(res.status).toBe(400);
     expect(res.body).toEqual({ success: false, error: { code: 'INVALID_JSON', message: 'Request body is not valid JSON.' } });
+  });
+
+  it('loads every model a lookup can reach, without the seed script', () => {
+    expect(mongoose.modelNames()).toEqual(expect.arrayContaining(['AdministrativeArea', 'Category', 'Complaint', 'Department', 'User']));
   });
 });

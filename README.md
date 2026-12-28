@@ -10,13 +10,15 @@ Design documents are in `docs/phase-0/`; progress is in `docs/PROGRESS.md`.
 
 ## Setup (API)
 
-Requires Node 22 or later and a MongoDB database (for example a free Atlas cluster).
+Requires Node 22 or later and a MongoDB database that supports transactions: a free Atlas cluster works, a single local `mongod` does not.
 
 1. `npm install`
 2. Copy `apps/api/.env.example` to `apps/api/.env` and set `MONGODB_URI`.
-3. To create the wards and the first Super Admin, set `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` in that file, run `npm run seed -w apps/api`, then remove the two values.
+3. To create the wards, departments, categories and first Super Admin, set `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` in that file, run `npm run seed -w apps/api`, then remove the two values.
 4. `npm run dev:api` (API on port 5000)
 5. `npm run dev:web` (web on port 5173)
+
+Uploaded photos and documents are saved in `apps/api/uploads` unless `CLOUDINARY_URL` is set, in which case they go to private Cloudinary storage.
 
 There is no email provider yet: verification and password reset links are printed in the API console. The API refuses to start with `NODE_ENV=production` until one is added.
 

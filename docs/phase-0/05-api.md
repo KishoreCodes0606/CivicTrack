@@ -25,7 +25,9 @@ Roles: **P** public, **C** citizen, **O** officer, **S** staff, **A** super admi
 | `POST /complaints` | C | 3 |
 | `GET /complaints`, `GET /complaints/:id`, `GET /complaints/:id/timeline` | * | 3 |
 | `GET /dashboard/summary` (shape depends on role) | * | 3-6 |
-| `GET /geo/reverse`, `/geo/search` | C | 3, 7 |
+| `GET /complaints/:id/attachments/:attachmentId` | C | 3 |
+| `GET /notifications`; `PATCH /notifications/:id/read`; `POST /notifications/read-all` | * | 3 |
+| `GET /geo/reverse`, `/geo/search` | C | 7 |
 | `GET, POST /admin/users`; `PATCH /admin/users/:id` | A | 4 |
 | `POST, PATCH /departments`, `/categories`, `/areas` | A | 4 |
 | `GET, PATCH /settings` | A | 4 |
@@ -39,7 +41,6 @@ Roles: **P** public, **C** citizen, **O** officer, **S** staff, **A** super admi
 | `GET /assignments` | S | 6 |
 | `POST /assignments/:id/accept`, `/decline`, `/start`, `/updates`, `/resolve` | S | 6 |
 | `GET /map/complaints` (bounding box, filters) | * | 7 |
-| `GET /notifications`; `PATCH /notifications/:id/read`; `POST /notifications/read-all` | * | 8 |
 | `GET /analytics/overview`, `/departments`, `/employees` | O, A | 9 |
 | `GET /reports/:type?format=csv\|pdf` | O, A | 9 |
 | `GET /escalations`; `POST /complaints/:id/escalate` | O, A | 9 |

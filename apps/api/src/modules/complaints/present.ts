@@ -1,4 +1,8 @@
 import type { ComplaintRecord, ComplaintSummary } from '@civictrack/shared';
+// Imported so that populate() can find these models.
+import '../../models/AdministrativeArea.js';
+import '../../models/Category.js';
+import '../../models/Department.js';
 import { Complaint } from '../../models/Complaint.js';
 
 type Named<K extends string> = Record<K, string> | null;
