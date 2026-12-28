@@ -18,4 +18,8 @@ describe('parseEnv', () => {
     expect(message).toMatch(/MONGODB_URI/);
     expect(message).not.toContain('s3cret');
   });
+
+  it('refuses production until a mail provider exists', () => {
+    expect(() => parseEnv({ MONGODB_URI: 'mongodb://localhost/civictrack', NODE_ENV: 'production' })).toThrow(/email provider/);
+  });
 });

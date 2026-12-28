@@ -6,7 +6,7 @@ const start = async () => {
   const env = parseEnv(process.env);
   await connectDatabase(env.MONGODB_URI);
   console.log('Database connected.');
-  createApp({ clientOrigin: env.CLIENT_ORIGIN }).listen(env.PORT, () => {
+  createApp({ clientOrigin: env.CLIENT_ORIGIN, jwtSecret: env.JWT_SECRET }).listen(env.PORT, () => {
     console.log(`API listening on http://localhost:${env.PORT}/api/v1`);
   });
 };
