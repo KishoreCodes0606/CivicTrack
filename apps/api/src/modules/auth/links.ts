@@ -19,7 +19,8 @@ export const sendLink = async (mailer: Mailer, clientOrigin: string, user: UserD
   await AuthToken.create({ userId: user._id, purpose, tokenHash: hashToken(token), expiresAt: new Date(Date.now() + hours * 3_600_000) });
   const link = new URL(path, clientOrigin);
   link.searchParams.set('token', token);
-  await mailer
+  // Not awaited: a slow mail server must not hold up the request, or reveal by timing which addresses exist.
+  void mailer
     .send({ to: user.email, subject, text: `Open this link within ${lifetime}: ${link.href}` })
     .catch((error: Error) => console.error(`Mail could not be sent: ${error.message}`));
 };

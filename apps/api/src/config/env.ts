@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+const optional = <T extends z.ZodType>(type: T) => z.preprocess((v) => v || undefined, type.optional());
+
 const schema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(5000),
@@ -12,13 +14,16 @@ const schema = z.object({
   CLOUDINARY_URL: z.preprocess((v) => v || undefined, z.string().regex(/^cloudinary:\/\/[^:]+:[^@]+@[\w-]+$/, 'must look like cloudinary://KEY:SECRET@CLOUD_NAME').optional()),
   // Sent to the address service to say who is asking. Without it, address search stays off.
   GEOCODER_CONTACT: z.preprocess((v) => v || undefined, z.string().max(200).regex(/^[\x20-\x7e]+$/, 'use plain characters only').optional()),
-}).refine((env) => env.NODE_ENV !== 'production' || env.CLOUDINARY_URL, {
-  path: ['CLOUDINARY_URL'],
-  message: 'is required in production',
-}).refine((env) => env.NODE_ENV !== 'production', {
-  path: ['NODE_ENV'],
-  message: 'cannot be production yet: no email provider is configured',
-});
+  // Real email. Without these, messages are printed to the console.
+  SMTP_HOST: optional(z.string().max(200)),
+  SMTP_PORT: z.preprocess((v) => v || undefined, z.coerce.number().int().min(1).max(65535).default(587)),
+  SMTP_USER: optional(z.string().max(200)),
+  SMTP_PASS: optional(z.string().max(200)),
+  MAIL_FROM: optional(z.string().max(200)),
+}).refine((env) => !env.SMTP_HOST || env.MAIL_FROM, { path: ['MAIL_FROM'], message: 'is required with SMTP_HOST' })
+  .refine((env) => Boolean(env.SMTP_USER) === Boolean(env.SMTP_PASS), { path: ['SMTP_PASS'], message: 'and SMTP_USER go together' })
+  .refine((env) => env.NODE_ENV !== 'production' || env.CLOUDINARY_URL, { path: ['CLOUDINARY_URL'], message: 'is required in production' })
+  .refine((env) => env.NODE_ENV !== 'production' || env.SMTP_HOST, { path: ['SMTP_HOST'], message: 'is required in production' });
 
 export type Env = z.infer<typeof schema>;
 

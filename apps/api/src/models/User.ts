@@ -12,6 +12,7 @@ const schema = new Schema({
   emailVerified: { type: Boolean, default: false },
   departmentId: { type: Schema.Types.ObjectId, ref: 'Department' },
   areaScopeIds: [{ type: Schema.Types.ObjectId, ref: 'AdministrativeArea' }],
+  emailUpdates: { type: Boolean, default: true },
   invitePending: { type: Boolean, default: false },
 }, { timestamps: true });
 

@@ -33,7 +33,7 @@ export const loginSchema = z.object({ email, password: z.string().min(1, 'Enter 
 export const emailSchema = z.object({ email });
 export const tokenSchema = z.object({ token });
 export const resetPasswordSchema = z.object({ token, password });
-export const profileSchema = z.object({ fullName, phone, areaId: areaId.optional() });
+export const profileSchema = z.object({ fullName, phone, areaId: areaId.optional(), emailUpdates: z.boolean().optional() });
 export const changePasswordSchema = z.object({ currentPassword: z.string().min(1, 'Enter your current password.').max(128), newPassword: password });
 
 export type RegisterInput = z.infer<typeof registerSchema>;
@@ -42,7 +42,7 @@ export type ProfileInput = z.infer<typeof profileSchema>;
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
 
 export type AccountUser = {
-  id: string; fullName: string; email: string; phone: string; role: Role; areaId: string | null; departmentId: string | null; emailVerified: boolean;
+  id: string; fullName: string; email: string; phone: string; role: Role; areaId: string | null; departmentId: string | null; emailVerified: boolean; emailUpdates: boolean;
 };
 export type Ward = { id: string; name: string };
 export type SessionPayload = { accessToken: string; user: AccountUser };

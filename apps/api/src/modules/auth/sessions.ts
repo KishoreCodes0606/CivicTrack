@@ -31,7 +31,7 @@ export const issueSession = async (res: Response, config: SessionConfig, userId:
 
 export const readAccessToken = async (token: string, { jwtSecret }: SessionConfig) => {
   const { payload } = await jwtVerify(token, jwtSecret, { algorithms: ['HS256'] });
-  return { userId: String(payload.sub), familyId: String(payload.sid) };
+  return { userId: String(payload.sub), familyId: String(payload.sid), expiresAt: Number(payload.exp) * 1000 };
 };
 
 export const isLive = async (familyId: string): Promise<boolean> =>

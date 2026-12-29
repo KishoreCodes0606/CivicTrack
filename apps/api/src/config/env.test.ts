@@ -19,8 +19,13 @@ describe('parseEnv', () => {
     expect(message).not.toContain('s3cret');
   });
 
-  it('refuses production until a mail provider exists', () => {
-    expect(() => parseEnv({ MONGODB_URI: 'mongodb://localhost/civictrack', NODE_ENV: 'production' })).toThrow(/email provider/);
+  it('requires a mail server in production, with a sender and a matching password', () => {
+    const base = { MONGODB_URI: 'mongodb://localhost/civictrack' };
+    const cloud = { CLOUDINARY_URL: 'cloudinary://k:s@name' };
+    expect(() => parseEnv({ ...base, ...cloud, NODE_ENV: 'production' })).toThrow(/SMTP_HOST/);
+    expect(() => parseEnv({ ...base, SMTP_HOST: 'smtp.example.test' })).toThrow(/MAIL_FROM/);
+    expect(() => parseEnv({ ...base, SMTP_USER: 'me' })).toThrow(/SMTP_PASS/);
+    expect(parseEnv({ ...base, ...cloud, NODE_ENV: 'production', SMTP_HOST: 'smtp.example.test', MAIL_FROM: 'a@example.test' }).SMTP_PORT).toBe(587);
   });
 
   it('requires file storage in production and checks its form', () => {

@@ -21,13 +21,13 @@ export const meRouter = (sessions: SessionConfig): Router => {
 
   router.patch('/', async (req, res) => {
     const user = res.locals.user as UserDoc;
-    const { fullName, phone, areaId } = profileSchema.parse(req.body);
+    const { fullName, phone, areaId, emailUpdates } = profileSchema.parse(req.body);
     // Keeping a ward that has since been switched off is allowed; choosing one is not.
     if (areaId && areaId !== String(user.administrativeAreaId ?? '')) {
       await assertWard(areaId);
       user.set('administrativeAreaId', areaId);
     }
-    user.set({ fullName, phone });
+    user.set({ fullName, phone, ...(emailUpdates !== undefined && { emailUpdates }) });
     send(res, await user.save());
   });
 
