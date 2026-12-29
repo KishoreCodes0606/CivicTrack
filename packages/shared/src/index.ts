@@ -73,7 +73,7 @@ export type ComplaintSummary = {
 export type Attachment = { id: string; kind: 'photo' | 'document'; name: string; size: number };
 export type ComplaintRecord = ComplaintSummary & {
   description: string; address: string; lat: number; lng: number; department: string; attachments: Attachment[];
-  rejectionReason: string | null; official?: OfficialDetails;
+  rejectionReason: string | null; official?: OfficialDetails; followUp?: FollowUp;
 };
 export type TimelineEntry = { status: ComplaintStatus; remarks: string; at: string };
 export type DashboardSummary = { total: number; waiting: number; inProgress: number; resolved: number; recent: ComplaintSummary[] };
@@ -140,7 +140,7 @@ export const moveSchema = z.object({ version, departmentId: z.string().min(1, 'C
 export const declineSchema = z.object({ version, reason });
 
 export type ComplaintAction =
-  | 'review' | 'accept' | 'reject' | 'assign' | 'priority' | 'deadline' | 'requestTransfer' | 'transfer' | 'declineTransfer' | 'escalate';
+  | 'review' | 'accept' | 'reject' | 'assign' | 'priority' | 'deadline' | 'requestTransfer' | 'transfer' | 'declineTransfer' | 'escalate' | 'close';
 
 /** Sent to officers and admins only. */
 export type OfficialDetails = {
@@ -149,6 +149,7 @@ export type OfficialDetails = {
   transferRequest: { departmentId: string; department: string; reason: string; requestedBy: string } | null;
   allowed: ComplaintAction[];
   work: FieldWork;
+  titleHidden: boolean; ratings: Rating[];
 };
 export type StaffLoad = { id: string; name: string; openTasks: number };
 export type DepartmentOption = { id: string; name: string };
@@ -164,7 +165,7 @@ export type WorkEntry = { id: string; author: string; note: string; at: string; 
 export type FieldWork = { updates: WorkEntry[]; resolutions: WorkEntry[] };
 export type TaskSummary = { id: string; state: TaskState; complaint: ComplaintSummary };
 export type TaskRecord = {
-  id: string; state: TaskState; version: number; allowed: TaskAction[]; work: FieldWork;
+  id: string; state: TaskState; version: number; allowed: TaskAction[]; work: FieldWork; reopenReason: string | null;
   complaint: ComplaintSummary & { description: string; address: string; lat: number; lng: number; attachments: Attachment[] };
 };
 
@@ -191,6 +192,7 @@ export type ReportType = (typeof REPORTS)[number];
 
 export type AnalyticsOverview = {
   total: number; open: number; overdue: number; resolved: number; avgResolutionHours: number | null; onTimePercent: number | null;
+  avgRating: number | null; reopened: number;
   byStatus: { name: ComplaintStatus; count: number }[]; weekly: { name: string; submitted: number; resolved: number }[];
 };
 export type GroupFigures = { name: string; total: number; open: number; overdue: number; resolved: number; avgResolutionHours: number | null };
@@ -198,3 +200,26 @@ export type EmployeeFigures = { name: string; open: number; overdue: number; com
 export type EscalationRecord = {
   id: string; complaintId: string; title: string; level: number; reason: string; open: boolean; at: string; resolvedAt: string | null;
 };
+
+// Feedback, reopening and the public pages.
+export const feedbackSchema = z.object({ rating: z.number().int().min(1, 'Choose a rating.').max(5), comment: z.string().trim().max(500, 'Use at most 500 characters.').optional() });
+export const reopenSchema = z.object({ reason: z.string().trim().min(10, 'Say what is still wrong, in at least 10 characters.').max(500, 'Use at most 500 characters.') });
+export const titleVisibilitySchema = z.object({ hidden: z.boolean() });
+export const publicQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  status: z.enum(['open', 'resolved']).optional(),
+  category: z.string().max(40).optional(),
+  area: z.string().max(40).optional(),
+  search: z.string().trim().max(100).optional(),
+});
+
+export type Rating = { rating: number; comment: string; at: string };
+/** What the owner may do once a complaint is resolved. */
+export type FollowUp = { canRate: boolean; canReopen: boolean; reopenUntil: string | null; ratings: Rating[] };
+export type MyFeedback = Rating & { complaintId: string; title: string };
+/** Exactly what anyone on the internet may see. */
+export type PublicComplaint = {
+  id: string; title: string; category: string; status: ComplaintStatus; ward: string; reported: string; resolved: string | null; lat: number; lng: number;
+};
+export type PublicStats = { total: number; open: number; resolved: number };
+export type PublicOptions = { categories: Category[]; wards: Ward[] };
