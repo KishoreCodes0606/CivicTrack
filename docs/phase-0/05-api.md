@@ -52,7 +52,8 @@ Roles: **P** public, **C** citizen, **O** officer, **S** staff, **A** super admi
 | `POST /complaints/:id/close` | O, A | 10 |
 | `POST /complaints/:id/feedback`, `/reopen` | C | 10 |
 | `GET /feedback/mine` | C | 10 |
-| `GET /public/complaints`, `/public/complaints/:complaintId`, `/public/stats` | P | 10 |
+| `GET /public/complaints`, `/public/complaints/:complaintId`, `/public/stats`, `/public/map`, `/public/options` | P | 10 |
+| `PATCH /complaints/:id/title-visibility` | O, A | 10 |
 
 Status is never set with a generic `PATCH`. Each transition has its own endpoint, so rules and permissions are explicit.
 

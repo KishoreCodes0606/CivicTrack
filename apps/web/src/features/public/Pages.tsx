@@ -65,7 +65,7 @@ export const Explore = () => {
   const set = <T,>(fn: (v: T) => void) => (e: { target: { value: string } }) => { fn(e.target.value as T); setPage(1); };
   return (
     <Page>
-      <PageHeader title="Explore issues" description="Locations are approximate, and no personal details are shown." />
+      <PageHeader title="Explore issues" description="Locations are approximate. Titles are written by the people who report the issues." />
       <div className="mb-4 grid gap-3 sm:grid-cols-4">
         <Input label="Search titles" value={search} onChange={set(setSearch)} />
         <Select label="Category" value={category} onChange={set(setCategory)}><option value="">All categories</option>{options?.categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select>
