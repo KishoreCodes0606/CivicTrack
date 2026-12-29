@@ -146,6 +146,22 @@ export type OfficialDetails = {
   assignee: { id: string; name: string; active: boolean } | null;
   transferRequest: { departmentId: string; department: string; reason: string; requestedBy: string } | null;
   allowed: ComplaintAction[];
+  work: FieldWork;
 };
 export type StaffLoad = { id: string; name: string; openTasks: number };
 export type DepartmentOption = { id: string; name: string };
+
+// Field staff. Updates and resolutions arrive as form data, so their version is read from text.
+const formVersion = z.coerce.number().int().min(0);
+export const updateSchema = z.object({ version: formVersion, note: z.string().trim().min(3, 'Write at least 3 characters.').max(1000, 'Use at most 1000 characters.') });
+export const resolveSchema = z.object({ version: formVersion, description: z.string().trim().min(10, 'Describe the fix in at least 10 characters.').max(1000, 'Use at most 1000 characters.') });
+
+export type TaskAction = 'accept' | 'decline' | 'start' | 'update' | 'resolve';
+export type TaskState = 'pending' | 'accepted' | 'declined' | 'reassigned' | 'completed';
+export type WorkEntry = { id: string; author: string; note: string; at: string; photos: Attachment[] };
+export type FieldWork = { updates: WorkEntry[]; resolutions: WorkEntry[] };
+export type TaskSummary = { id: string; state: TaskState; complaint: ComplaintSummary };
+export type TaskRecord = {
+  id: string; state: TaskState; version: number; allowed: TaskAction[]; work: FieldWork;
+  complaint: ComplaintSummary & { description: string; address: string; lat: number; lng: number; attachments: Attachment[] };
+};
