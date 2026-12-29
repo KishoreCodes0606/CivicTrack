@@ -151,3 +151,5 @@ The citizen may leave one feedback per resolution while the complaint is `Resolv
 - The clock stops at `Resolved` or `Rejected`. A late resolution stays marked as breached.
 - The sweep finds open complaints past `dueDate`, sets `isOverdue`, notifies the officer and creates a level 1 escalation (officer). If still open after a further configurable interval, it creates level 2 (Super Admin).
 - A unique index on complaint + level + SLA cycle means a repeated sweep cannot duplicate escalations.
+- A new deadline in the future clears the overdue flag, closes the escalations and starts a new cycle. Resolving or rejecting also closes them.
+- An officer's manual escalation goes straight to level 2.

@@ -36,7 +36,7 @@ export const OfficeLayout = () => {
   if (user.role !== 'dept_admin') return <Navigate to="/account" replace />;
   return (
     <div className="mx-auto max-w-6xl px-4 py-6">
-      <nav aria-label="Department" className="mb-6 flex gap-1 overflow-x-auto border-b border-line">
+      <nav aria-label="Department" className="mb-6 relative flex gap-1 overflow-x-auto border-b border-line">
         {tabs.map(([path, label]) => (
           <NavLink key={path} to={`/office${path}`} end={!path} className={({ isActive }) => cn('flex min-h-11 items-center whitespace-nowrap border-b-2 px-3 text-sm', isActive ? 'border-teal-600 font-semibold' : 'border-transparent text-muted')}>{label}{label === 'Notifications' && <Unread />}</NavLink>
         ))}

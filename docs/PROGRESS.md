@@ -11,13 +11,13 @@
 | 6 | Field staff portal | Built; not yet run against Atlas |
 | 7 | Maps | Built; not yet run against Atlas or the live address service |
 | 8 | Notifications and real-time | Built; not yet run against Atlas or a real mail account |
-| 9 | Analytics, SLA, escalation | Not started |
+| 9 | Analytics, SLA, escalation | Built; not yet run against Atlas or an outside scheduler |
 | 10 | Feedback and public explorer | Not started |
 | 11 | Testing and deployment | Not started |
 
 ## Order change (27 Dec 2026)
 
-At the owner's request the whole frontend was built ahead of the backend. It runs on demo data stored in the browser (`apps/web/src/domain`), which follows the Phase 0 workflow rules. Phases 9 and 10 are **not** complete: complaints stop at Resolved (no closing, feedback or reopening). Citizens see the status of the work only, not notes or photos.
+At the owner's request the whole frontend was built ahead of the backend. It runs on demo data stored in the browser (`apps/web/src/domain`), which follows the Phase 0 workflow rules. Phase 10 is **not** complete: complaints stop at Resolved (no closing, feedback or reopening). Citizens see the status of the work only, not notes or photos.
 
 Still to do on the frontend when the API arrives: replace the demo store with API calls, and code splitting (the bundle is about 1.26 MB).
 

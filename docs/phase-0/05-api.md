@@ -45,8 +45,8 @@ Roles: **P** public, **C** citizen, **O** officer, **S** staff, **A** super admi
 | `GET /assignments`, `/assignments/:id`, `/assignments/:id/attachments/:attachmentId` | S | 6 |
 | `POST /assignments/:id/accept`, `/decline`, `/start`, `/updates`, `/resolve` | S | 6 |
 | `GET /map/complaints` (bounding box, filters) | * | 7 |
-| `GET /analytics/overview`, `/departments`, `/employees` | O, A | 9 |
-| `GET /reports/:type?format=csv\|pdf` | O, A | 9 |
+| `GET /analytics/overview`, `/departments`, `/employees` (`days` = 30, 90, 365, all) | O, A | 9 |
+| `GET /reports/:type` (CSV; PDF is the browser's print) | O, A | 9 |
 | `GET /escalations`; `POST /complaints/:id/escalate` | O, A | 9 |
 | `POST /internal/sweep` (shared secret) | scheduler | 9 |
 | `POST /complaints/:id/close` | O, A | 10 |

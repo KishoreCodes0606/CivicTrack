@@ -32,7 +32,7 @@ export const TaskLayout = () => {
   if (user.role !== 'field_staff') return <Navigate to="/account" replace />;
   return (
     <div className="mx-auto max-w-2xl px-4 py-4">
-      <nav aria-label="Tasks" className="mb-5 flex gap-1 border-b border-line">
+      <nav aria-label="Tasks" className="relative mb-5 flex gap-1 overflow-x-auto border-b border-line">
         {tabs.map(([path, label]) => (
           <NavLink key={path} to={`/tasks${path}`} end={!path} className={({ isActive }) => cn('flex min-h-11 items-center whitespace-nowrap border-b-2 px-3 text-sm', isActive ? 'border-teal-600 font-semibold' : 'border-transparent text-muted')}>{label}{label === 'Notifications' && <Unread />}</NavLink>
         ))}
