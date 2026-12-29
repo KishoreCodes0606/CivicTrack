@@ -33,9 +33,7 @@ const ProfileForm = ({ user }: { user: AccountUser }) => {
             {wards.data.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
           </Select>
         )}
-        {(user.role === 'citizen' || user.role === 'field_staff') && (
-          <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" {...register('emailUpdates')} />Email me updates</label>
-        )}
+        <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" {...register('emailUpdates')} />Email me updates</label>
         <Button type="submit" loading={isLoading}>Save profile</Button>
         {isSuccess && <p role="status" className="text-sm">Profile saved.</p>}
       </form>

@@ -4,7 +4,7 @@ import { CircleCheck, Clock, FileText, Users, Wrench } from 'lucide-react';
 import { useState } from 'react';
 import { Link, Navigate, NavLink, Outlet, useParams } from 'react-router';
 import { MapView } from '../../components/shared/MapView';
-import { PriorityBadge, StatusBadge } from '../../components/ui/Badge';
+import { Badge, PriorityBadge, StatusBadge } from '../../components/ui/Badge';
 import { Card } from '../../components/ui/Card';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { Input, Select } from '../../components/ui/Field';
@@ -22,7 +22,10 @@ import { WorkList } from '../tasks/WorkList';
 import { ActionPanel } from './ActionPanel';
 import { useGetWorkloadQuery } from './api';
 
-const tabs = [['', 'Overview'], ['/complaints', 'Queue'], ['/map', 'Map'], ['/staff', 'Staff'], ['/notifications', 'Notifications']] as const;
+const tabs = [['', 'Overview'], ['/complaints', 'Queue'], ['/map', 'Map'], ['/analytics', 'Analytics'], ['/escalations', 'Escalations'], ['/staff', 'Staff'], ['/notifications', 'Notifications']] as const;
+const Flags = ({ item }: { item: ComplaintSummary }) => (
+  <>{item.overdue && <Badge tone="danger">Overdue</Badge>}{item.escalated && <Badge tone="warn">Escalated</Badge>}</>
+);
 const Loading = () => <div className="grid place-items-center py-16"><Spinner /></div>;
 
 /** Real officer accounts only. The server checks the same, and the department, on every request. */
@@ -77,27 +80,31 @@ export const OfficialQueue = ({ base }: { base: string }) => {
   const [status, setStatus] = useState<ComplaintStatus | ''>('');
   const [priority, setPriority] = useState<Priority | ''>('');
   const [transfer, setTransfer] = useState(false);
+  const [flag, setFlag] = useState<'' | 'overdue' | 'escalated'>('');
   const [search, setSearch] = useState('');
-  const { data, error } = useGetComplaintsQuery({ page, ...(status && { status }), ...(priority && { priority }), ...(search && { search }), ...(transfer && { transfer: 'pending' as const }) });
+  const { data, error } = useGetComplaintsQuery({ page, ...(status && { status }), ...(priority && { priority }), ...(search && { search }), ...(transfer && { transfer: 'pending' as const }), ...(flag && { flag }) });
   const filter = <T,>(set: (v: T) => void) => (v: T) => { set(v); setPage(1); };
   const columns: Column<ComplaintSummary>[] = [
     { header: 'Complaint', cell: (c) => <Link className="link" to={`${base}/${c.id}`}>{c.title}</Link> },
     { header: 'ID', cell: (c) => <span className="whitespace-nowrap text-xs">{c.id}</span> },
     { header: 'Ward', cell: (c) => c.ward },
     { header: 'Priority', cell: (c) => <PriorityBadge priority={c.priority} /> },
-    { header: 'Status', cell: (c) => <StatusBadge status={c.status} /> },
+    { header: 'Status', cell: (c) => <span className="flex flex-wrap gap-1"><StatusBadge status={c.status} /><Flags item={c} /></span> },
     { header: 'Due', cell: (c) => date(c.dueDate) },
   ];
   return (
     <>
       <PageHeader title={admin ? 'All complaints' : 'Complaint queue'} description="Due soonest first." />
-      <div className="mb-4 grid max-w-3xl gap-3 sm:grid-cols-3">
+      <div className="mb-4 grid max-w-4xl gap-3 sm:grid-cols-4">
         <Input label="Search ID or title" value={search} onChange={(e) => filter(setSearch)(e.target.value)} />
         <Select label="Status" value={status} onChange={(e) => filter(setStatus)(e.target.value as ComplaintStatus | '')}>
           <option value="">All</option>{COMPLAINT_STATUSES.map((s) => <option key={s} value={s}>{words(s)}</option>)}
         </Select>
         <Select label="Priority" value={priority} onChange={(e) => filter(setPriority)(e.target.value as Priority | '')}>
           <option value="">All</option>{PRIORITIES.map((p) => <option key={p} value={p}>{words(p)}</option>)}
+        </Select>
+        <Select label="Deadline" value={flag} onChange={(e) => filter(setFlag)(e.target.value as '' | 'overdue' | 'escalated')}>
+          <option value="">All</option><option value="overdue">Overdue</option><option value="escalated">Escalated</option>
         </Select>
       </div>
       {admin && <label className="mb-4 flex min-h-9 items-center gap-2 text-sm"><input type="checkbox" checked={transfer} onChange={(e) => filter(setTransfer)(e.target.checked)} />Only transfer requests</label>}
@@ -119,7 +126,7 @@ export const OfficialComplaint = ({ base }: { base: string }) => {
   return (
     <>
       <PageHeader title={c.title} description={`Tracking ID ${c.id}`} />
-      <div className="mb-4 flex flex-wrap gap-2"><StatusBadge status={c.status} /><PriorityBadge priority={c.priority} /></div>
+      <div className="mb-4 flex flex-wrap gap-2"><StatusBadge status={c.status} /><PriorityBadge priority={c.priority} /><Flags item={c} /></div>
       {official.transferRequest && (
         <p className="mb-4 rounded-control bg-warn-50 p-3 text-sm text-warn-700">{official.transferRequest.requestedBy} asked to move this to {official.transferRequest.department}: {official.transferRequest.reason}</p>
       )}

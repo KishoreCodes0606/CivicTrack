@@ -6,6 +6,8 @@ import { AccountPage } from '../features/account/AccountPage';
 import { MyComplaint, MyComplaints, MyNotifications, MyOverview, PortalLayout } from '../features/portal/Portal';
 import { ReportIssue } from '../features/portal/ReportIssue';
 import { OfficeLayout, OfficeOverview, OfficeStaff, OfficialComplaint, OfficialQueue } from '../features/office/Office';
+import { Analytics as LiveAnalytics } from '../features/analytics/Analytics';
+import { Escalations as LiveEscalations } from '../features/analytics/Escalations';
 import { MapPage } from '../features/maps/MapPage';
 import { TaskLayout, TaskList, TaskPage } from '../features/tasks/Tasks';
 import { AuditLog, ManageLayout, ManageOverview, ManageSettings } from '../features/manage/Manage';
@@ -58,13 +60,13 @@ export const routes: RouteObject[] = [
             { path: 'notifications', element: <MyNotifications base="/tasks" /> }, { path: ':id', element: <TaskPage /> },
           ] },
           { path: '/office', element: <OfficeLayout />, children: [
-            { index: true, element: <OfficeOverview /> }, { path: 'map', element: <MapPage base="/office/complaints" /> }, { path: 'complaints', element: <OfficialQueue base="/office/complaints" /> },
+            { index: true, element: <OfficeOverview /> }, { path: 'analytics', element: <LiveAnalytics /> }, { path: 'escalations', element: <LiveEscalations base="/office/complaints" /> }, { path: 'map', element: <MapPage base="/office/complaints" /> }, { path: 'complaints', element: <OfficialQueue base="/office/complaints" /> },
             { path: 'complaints/:id', element: <OfficialComplaint base="/office/complaints" /> },
             { path: 'staff', element: <OfficeStaff /> }, { path: 'notifications', element: <MyNotifications base="/office/complaints" /> },
           ] },
           { path: '/manage', element: <ManageLayout />, children: [
             { path: 'complaints', element: <OfficialQueue base="/manage/complaints" /> }, { path: 'complaints/:id', element: <OfficialComplaint base="/manage/complaints" /> },
-            { index: true, element: <ManageOverview /> }, { path: 'map', element: <MapPage base="/manage/complaints" /> }, { path: 'users', element: <ManageUsers /> },
+            { index: true, element: <ManageOverview /> }, { path: 'analytics', element: <LiveAnalytics /> }, { path: 'escalations', element: <LiveEscalations base="/manage/complaints" /> }, { path: 'map', element: <MapPage base="/manage/complaints" /> }, { path: 'users', element: <ManageUsers /> },
             { path: 'departments', element: <Records key="departments" kind="departments" /> },
             { path: 'categories', element: <Records key="categories" kind="categories" /> },
             { path: 'areas', element: <Records key="areas" kind="areas" /> },

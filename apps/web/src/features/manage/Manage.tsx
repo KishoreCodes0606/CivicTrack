@@ -15,7 +15,7 @@ import { FormError } from '../account/Frame';
 import { useGetAuditQuery, useGetOverviewQuery, useGetSettingsQuery, useSaveSettingsMutation } from './api';
 import { words } from './fields';
 
-const tabs = [['', 'Overview'], ['/complaints', 'Complaints'], ['/map', 'Map'], ['/users', 'Users'], ['/departments', 'Departments'], ['/categories', 'Categories'], ['/areas', 'Areas'], ['/settings', 'Settings'], ['/audit', 'Audit log'], ['/notifications', 'Notifications']] as const;
+const tabs = [['', 'Overview'], ['/complaints', 'Complaints'], ['/map', 'Map'], ['/analytics', 'Analytics'], ['/escalations', 'Escalations'], ['/users', 'Users'], ['/departments', 'Departments'], ['/categories', 'Categories'], ['/areas', 'Areas'], ['/settings', 'Settings'], ['/audit', 'Audit log'], ['/notifications', 'Notifications']] as const;
 
 /** Real Super Admin accounts only. The server checks the same on every request. */
 export const ManageLayout = () => {
