@@ -1,3 +1,4 @@
+import { Unread } from '../live/Live';
 import { COMPLAINT_STATUSES, PRIORITIES, type ComplaintStatus, type ComplaintSummary, type Priority } from '@civictrack/shared';
 import { CircleCheck, Clock, FileText, Users, Wrench } from 'lucide-react';
 import { useState } from 'react';
@@ -34,7 +35,7 @@ export const OfficeLayout = () => {
     <div className="mx-auto max-w-6xl px-4 py-6">
       <nav aria-label="Department" className="mb-6 flex gap-1 overflow-x-auto border-b border-line">
         {tabs.map(([path, label]) => (
-          <NavLink key={path} to={`/office${path}`} end={!path} className={({ isActive }) => cn('flex min-h-11 items-center whitespace-nowrap border-b-2 px-3 text-sm', isActive ? 'border-teal-600 font-semibold' : 'border-transparent text-muted')}>{label}</NavLink>
+          <NavLink key={path} to={`/office${path}`} end={!path} className={({ isActive }) => cn('flex min-h-11 items-center whitespace-nowrap border-b-2 px-3 text-sm', isActive ? 'border-teal-600 font-semibold' : 'border-transparent text-muted')}>{label}{label === 'Notifications' && <Unread />}</NavLink>
         ))}
       </nav>
       <Outlet />

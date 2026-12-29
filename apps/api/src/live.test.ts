@@ -65,7 +65,7 @@ const connect = (token: string) => new Promise<{ socket: Socket; events: [string
   socket.on('connect', () => resolve({ socket, events }));
   socket.on('connect_error', reject);
 });
-const note = (recipientId: unknown, type = 'accepted', code = 'CT-2026-AAAAAA') => Notification.create({
+const note = (recipientId: mongoose.Types.ObjectId, type = 'accepted', code = 'CT-2026-AAAAAA') => Notification.create({
   recipientId, title: 'Complaint accepted', message: `${code}: Pipe leaking`, notificationType: type, relatedComplaintCode: code, eventKey: `${type}:${Math.random()}`,
 });
 const pause = () => new Promise((done) => setTimeout(done, 300));

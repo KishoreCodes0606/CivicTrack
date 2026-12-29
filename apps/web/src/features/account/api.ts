@@ -6,6 +6,7 @@ const baseUrl = `${window.location.origin}/api/v1`;
 // The access token is kept in memory only, so injected scripts cannot read it from storage.
 let accessToken: string | null = null;
 export const setAccessToken = (token: string | null) => { accessToken = token; };
+export const getAccessToken = () => accessToken;
 
 const raw = fetchBaseQuery({
   baseUrl,
@@ -33,7 +34,7 @@ const requestRefresh = async (): Promise<boolean> => {
  * The server ends a session when a used refresh token comes back, so only one refresh may run at a time:
  * the promise covers this tab, the browser lock covers the others.
  */
-const refresh = () => {
+export const refresh = () => {
   refreshing ??= (navigator.locks ? navigator.locks.request('civictrack-refresh', requestRefresh) : requestRefresh())
     .finally(() => { refreshing = null; });
   return refreshing;

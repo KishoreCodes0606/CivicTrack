@@ -1,3 +1,4 @@
+import { Unread } from '../live/Live';
 import { COMPLAINT_STATUSES, type Attachment, type ComplaintStatus, type ComplaintSummary } from '@civictrack/shared';
 import { BellOff, CircleCheck, Clock, FileText, Plus, Wrench } from 'lucide-react';
 import { useState } from 'react';
@@ -30,7 +31,7 @@ export const PortalLayout = () => {
     <div className="mx-auto max-w-5xl px-4 py-6">
       <nav aria-label="My reports" className="mb-6 flex gap-1 overflow-x-auto border-b border-line">
         {tabs.map(([to, label]) => (
-          <NavLink key={to} to={to} end={to === '/my'} className={({ isActive }) => cn('flex min-h-11 items-center whitespace-nowrap border-b-2 px-3 text-sm', isActive ? 'border-teal-600 font-semibold' : 'border-transparent text-muted')}>{label}</NavLink>
+          <NavLink key={to} to={to} end={to === '/my'} className={({ isActive }) => cn('flex min-h-11 items-center whitespace-nowrap border-b-2 px-3 text-sm', isActive ? 'border-teal-600 font-semibold' : 'border-transparent text-muted')}>{label}{label === 'Notifications' && <Unread />}</NavLink>
         ))}
       </nav>
       <p className="mb-5 rounded-control bg-tint p-3 text-sm">The department reviews each report and assigns it. You can follow its status here.</p>

@@ -1,3 +1,4 @@
+import { Unread } from '../live/Live';
 import { declineSchema, resolveSchema, updateSchema, type TaskAction, type TaskRecord, type TaskSummary } from '@civictrack/shared';
 import { ClipboardList } from 'lucide-react';
 import { useState } from 'react';
@@ -33,7 +34,7 @@ export const TaskLayout = () => {
     <div className="mx-auto max-w-2xl px-4 py-4">
       <nav aria-label="Tasks" className="mb-5 flex gap-1 border-b border-line">
         {tabs.map(([path, label]) => (
-          <NavLink key={path} to={`/tasks${path}`} end={!path} className={({ isActive }) => cn('flex min-h-11 items-center whitespace-nowrap border-b-2 px-3 text-sm', isActive ? 'border-teal-600 font-semibold' : 'border-transparent text-muted')}>{label}</NavLink>
+          <NavLink key={path} to={`/tasks${path}`} end={!path} className={({ isActive }) => cn('flex min-h-11 items-center whitespace-nowrap border-b-2 px-3 text-sm', isActive ? 'border-teal-600 font-semibold' : 'border-transparent text-muted')}>{label}{label === 'Notifications' && <Unread />}</NavLink>
         ))}
       </nav>
       <Outlet />

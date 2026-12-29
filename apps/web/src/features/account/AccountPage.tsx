@@ -17,7 +17,7 @@ const ProfileForm = ({ user }: { user: AccountUser }) => {
   const [save, { error, isLoading, isSuccess }] = useUpdateProfileMutation();
   const { register, handleSubmit, formState: { errors } } = useForm({
     resolver: zodResolver(profileSchema),
-    defaultValues: { fullName: user.fullName, phone: user.phone, areaId: user.areaId ?? undefined },
+    defaultValues: { fullName: user.fullName, phone: user.phone, areaId: user.areaId ?? undefined, emailUpdates: user.emailUpdates },
   });
   return (
     <Card>
@@ -32,6 +32,9 @@ const ProfileForm = ({ user }: { user: AccountUser }) => {
             {user.areaId && !wards.data.some((w) => w.id === user.areaId) && <option value={user.areaId}>Current ward (no longer offered)</option>}
             {wards.data.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
           </Select>
+        )}
+        {(user.role === 'citizen' || user.role === 'field_staff') && (
+          <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" {...register('emailUpdates')} />Email me updates</label>
         )}
         <Button type="submit" loading={isLoading}>Save profile</Button>
         {isSuccess && <p role="status" className="text-sm">Profile saved.</p>}

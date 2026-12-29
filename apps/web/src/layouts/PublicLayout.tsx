@@ -5,6 +5,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { useUser } from '../app/store';
 import { ThemeToggle } from '../components/shared/Theme';
 import { useAccount } from '../features/account/api';
+import { LiveUpdates } from '../features/live/Live';
 import { cn } from '../lib/cn';
 import { home } from '../lib/format';
 
@@ -18,6 +19,7 @@ export const PublicLayout = () => {
   const portal = user?.role === 'citizen' ? (['/my', 'My reports'] as const) : user?.role === 'super_admin' ? (['/manage', 'Manage'] as const) : user?.role === 'dept_admin' ? (['/office', 'Department'] as const) : user?.role === 'field_staff' ? (['/tasks', 'My tasks'] as const) : null;
   return (
     <div className="flex min-h-dvh flex-col">
+      {user && <LiveUpdates key={user.id} />}
       <header className="sticky top-0 z-30 border-b border-white/10 bg-civic-900 text-white">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4">
           <Link to="/" className="flex items-center gap-2 font-display text-lg font-bold"><RouteIcon aria-hidden className="size-5 text-signal" />CivicTrack</Link>
