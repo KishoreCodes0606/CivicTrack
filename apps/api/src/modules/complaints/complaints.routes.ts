@@ -8,6 +8,7 @@ import { AppError } from '../../utils/AppError.js';
 import type { UserDoc } from '../auth/present.js';
 import { authorize } from '../../middleware/auth.js';
 import { detail } from './detail.js';
+import { findWorkPhoto } from './work.js';
 import { scopeOf } from './scope.js';
 import { createComplaint } from './create.js';
 import { receiveFiles } from './files.js';
@@ -89,7 +90,9 @@ export const complaintsRouter = (storage: FileStorage): Router => {
 
   router.get('/:id/attachments/:attachmentId', async (req, res) => {
     const found = await visible(req, userOf(res));
-    const file = found.attachments.find((a) => String(a._id) === req.params.attachmentId);
+    // Work photos are for officials only; a citizen is told they do not exist.
+    const file = found.attachments.find((a) => String(a._id) === req.params.attachmentId)
+      ?? (userOf(res).role === 'citizen' ? undefined : await findWorkPhoto({ complaintId: found._id }, String(req.params.attachmentId)));
     if (!file) throw new AppError(404, 'NOT_FOUND', 'The requested resource does not exist.');
     const content = await storage.read(file.publicId, file.type);
     res.set({ 'Content-Type': file.mimeType, 'Cache-Control': 'private, no-store' }).send(content);

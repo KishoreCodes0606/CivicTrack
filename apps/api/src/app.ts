@@ -10,6 +10,7 @@ import { auditRouter, overviewRouter, settingsRouter } from './modules/admin/sys
 import { usersRouter } from './modules/admin/users.routes.js';
 import { actionsRouter } from './modules/complaints/actions.routes.js';
 import { departmentsRouter } from './modules/departments.routes.js';
+import { tasksRouter } from './modules/tasks.routes.js';
 import { areasRouter } from './modules/areas/areas.routes.js';
 import { authRouter } from './modules/auth/auth.routes.js';
 import { categoriesRouter } from './modules/categories/categories.routes.js';
@@ -45,6 +46,7 @@ export const createApp = ({ clientOrigin, mailer = consoleMailer, secureCookies 
   // Admin-only actions also check the role on their own route.
   app.use('/api/v1/complaints', officials, actionsRouter);
   app.use('/api/v1/departments', officials, departmentsRouter);
+  app.use('/api/v1/assignments', signedIn, authorize('field_staff'), tasksRouter(storage));
   app.use('/api/v1/dashboard', complainants, dashboardRouter);
   app.use('/api/v1/notifications', signedIn, notificationsRouter);
   const admin = [signedIn, authorize('super_admin')];

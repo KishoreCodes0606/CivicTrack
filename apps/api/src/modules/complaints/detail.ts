@@ -6,6 +6,7 @@ import { User } from '../../models/User.js';
 import type { UserDoc } from '../auth/present.js';
 import { present, withNames } from './present.js';
 import { allowedActions } from './rules.js';
+import { fieldWork } from './work.js';
 
 /** The record as this viewer may see it. Citizens never receive the official block. */
 export const detail = async (id: Types.ObjectId, viewer: UserDoc): Promise<ComplaintRecord> => {
@@ -29,6 +30,7 @@ export const detail = async (id: Types.ObjectId, viewer: UserDoc): Promise<Compl
       transferRequest: request ? {
         departmentId: String(request.departmentId), department: target?.departmentName ?? '', reason: request.reason, requestedBy: asker?.fullName ?? '',
       } : null,
+      work: await fieldWork({ complaintId: doc._id }),
       allowed: allowedActions({ status: doc.status, acceptedAt: doc.acceptedAt, transferRequest: request }, viewer.role),
     },
   };

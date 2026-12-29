@@ -1,7 +1,7 @@
 import { COMPLAINT_STATUSES, PRIORITIES } from '@civictrack/shared';
 import { Schema, model } from 'mongoose';
 
-const attachment = new Schema({
+export const attachmentSchema = new Schema({
   publicId: { type: String, required: true },
   type: { type: String, enum: ['photo', 'document'], required: true },
   name: { type: String, required: true },
@@ -23,7 +23,7 @@ const schema = new Schema({
     type: { type: String, enum: ['Point'], required: true },
     coordinates: { type: [Number], required: true }, // [longitude, latitude]
   },
-  attachments: [attachment],
+  attachments: [attachmentSchema],
   priority: { type: String, enum: PRIORITIES, required: true },
   status: { type: String, enum: COMPLAINT_STATUSES, default: 'submitted' },
   version: { type: Number, default: 0 },
@@ -39,6 +39,7 @@ const schema = new Schema({
     }, { _id: false }),
     default: null,
   },
+  resolvedAt: { type: Date, default: null },
   slaStartedAt: { type: Date, required: true },
   dueDate: { type: Date, required: true },
 }, { timestamps: true });
