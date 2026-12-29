@@ -34,7 +34,10 @@ const roundedWithin = ({ west, south, east, north }: Box) => {
 const round = (v: number) => Math.round(v * GRID) / GRID;
 
 const toPin = (doc: any, ref: string | null): MapPin => {
-  const { title, status, category, ward, createdAt } = summarise(doc);
+  const summary = summarise(doc);
+  const { status, category, ward, createdAt } = summary;
+  // Others get the category in place of a title that officials have hidden.
+  const title = ref === null && doc.titleHidden ? category : summary.title;
   const [lng, lat] = doc.location.coordinates as [number, number];
   return ref === null
     ? { ref, title, status, category, ward, date: createdAt.slice(0, 10), lat: round(lat), lng: round(lng) }

@@ -1,5 +1,5 @@
 import {
-  actionSchema, assignSchema, deadlineSchema, declineSchema, moveSchema, prioritySchema, rejectSchema, transferSchema,
+  actionSchema, assignSchema, deadlineSchema, declineSchema, moveSchema, prioritySchema, rejectSchema, titleVisibilitySchema, transferSchema,
   type ApiResponse, type ComplaintAction, type ComplaintRecord,
 } from '@civictrack/shared';
 import { Router, type Request, type Response } from 'express';
@@ -203,4 +203,27 @@ actionsRouter.post('/:id/escalate', async (req, res) => {
     await raise(complaint, 2, reason, session, actor._id);
     complaint.escalationLevel = 2;
   });
+});
+
+actionsRouter.post('/:id/close', async (req, res) => {
+  const { version } = actionSchema.parse(req.body);
+  await run(req, res, 'close', version, async ({ complaint, history, tell }) => {
+    complaint.status = 'closed';
+    complaint.closedAt = new Date();
+    await history('Closed by the department');
+    await tell([complaint.citizenId], 'closed', 'Complaint closed');
+  });
+});
+
+/** Does not change the version: it affects only what others see, not what can be done. */
+actionsRouter.patch('/:id/title-visibility', async (req, res) => {
+  const { hidden } = titleVisibilitySchema.parse(req.body);
+  const actor = res.locals.user as UserDoc;
+  const found = await Complaint.findOneAndUpdate({ ...(await scopeOf(actor)), complaintId: String(req.params.id) }, { titleHidden: hidden });
+  if (!found) throw new AppError(404, 'NOT_FOUND', 'The requested resource does not exist.');
+  await AuditLog.create({
+    actorId: actor._id, action: hidden ? 'complaint.hideTitle' : 'complaint.showTitle', entityType: 'complaint', entityId: found.complaintId,
+    before: { titleHidden: found.titleHidden }, after: { titleHidden: hidden }, ip: req.ip ?? '',
+  });
+  res.json({ success: true, data: await detail(found._id, actor) } satisfies ApiResponse<ComplaintRecord>);
 });

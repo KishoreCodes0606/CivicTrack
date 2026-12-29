@@ -4,6 +4,7 @@ import { Assignment } from '../../models/Assignment.js';
 import { Category } from '../../models/Category.js';
 import { Complaint } from '../../models/Complaint.js';
 import { Department } from '../../models/Department.js';
+import { Feedback } from '../../models/Feedback.js';
 import { User } from '../../models/User.js';
 import { OPEN_STATUSES } from '../../services/sweep.js';
 import type { UserDoc } from '../auth/present.js';
@@ -15,7 +16,7 @@ const DAY = 86_400_000;
 export const complaintsFor = async (user: UserDoc, days: Period) => {
   const since = days === 'all' ? {} : { createdAt: { $gte: new Date(Date.now() - Number(days) * DAY) } };
   return Complaint.find({ $and: [await scopeOf(user), since] })
-    .select('complaintId title status priority categoryId departmentId administrativeAreaId createdAt slaStartedAt dueDate resolvedAt')
+    .select('complaintId title status priority categoryId departmentId administrativeAreaId createdAt slaStartedAt dueDate resolvedAt reopenCount')
     .sort({ createdAt: -1 }).lean();
 };
 type Row = Awaited<ReturnType<typeof complaintsFor>>[number];
@@ -32,7 +33,8 @@ const figures = (name: string, list: Row[]): GroupFigures => ({
   resolved: list.filter(isResolved).length, avgResolutionHours: hoursTaken(list),
 });
 
-export const overview = (list: Row[]): AnalyticsOverview => {
+export const overview = async (list: Row[]): Promise<AnalyticsOverview> => {
+  const ratings = await Feedback.find({ complaintId: { $in: list.map((c) => c._id) } }).select('rating').lean();
   const finished = list.filter((c) => c.resolvedAt);
   const weekly = Array.from({ length: 8 }, (_, i) => {
     const end = Date.now() - (7 - i) * 7 * DAY;
@@ -46,6 +48,8 @@ export const overview = (list: Row[]): AnalyticsOverview => {
   const { total, open, overdue, resolved, avgResolutionHours } = figures('', list);
   return {
     total, open, overdue, resolved, avgResolutionHours, weekly,
+    avgRating: average(ratings.map((r) => r.rating)),
+    reopened: list.reduce((sum, c) => sum + (c.reopenCount ?? 0), 0),
     onTimePercent: finished.length ? Math.round((finished.filter((c) => c.resolvedAt! <= c.dueDate).length / finished.length) * 100) : null,
     byStatus: COMPLAINT_STATUSES.map((name: ComplaintStatus) => ({ name, count: list.filter((c) => c.status === name).length })),
   };

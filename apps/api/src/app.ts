@@ -20,6 +20,8 @@ import { geoRouter } from './modules/maps/geo.routes.js';
 import { mapRouter } from './modules/maps/map.routes.js';
 import { analyticsRouter, reportsRouter } from './modules/analytics/analytics.routes.js';
 import { escalationsRouter, internalRouter } from './modules/sla/sla.routes.js';
+import { followUpRouter, myFeedbackRouter } from './modules/feedback/feedback.routes.js';
+import { publicRouter } from './modules/public/public.routes.js';
 import { healthRouter } from './modules/health/health.routes.js';
 import { meRouter } from './modules/me/me.routes.js';
 import { notificationsRouter } from './modules/notifications/notifications.routes.js';
@@ -48,6 +50,7 @@ export const createApp = ({ clientOrigin, mailer = consoleMailer, secureCookies 
   const complainants = [signedIn, authorize('citizen', 'dept_admin', 'super_admin')];
   app.use('/api/v1/categories', signedIn, categoriesRouter);
   app.use('/api/v1/complaints', complainants, complaintsRouter(storage));
+  app.use('/api/v1/complaints', complainants, followUpRouter);
   // Admin-only actions also check the role on their own route.
   app.use('/api/v1/complaints', officials, actionsRouter);
   app.use('/api/v1/analytics', officials, analyticsRouter);
@@ -58,6 +61,8 @@ export const createApp = ({ clientOrigin, mailer = consoleMailer, secureCookies 
   app.use('/api/v1/assignments', signedIn, authorize('field_staff'), tasksRouter(storage));
   app.use('/api/v1/map', signedIn, mapRouter);
   app.use('/api/v1/geo', signedIn, authorize('citizen'), geoRouter(geocoder));
+  app.use('/api/v1/feedback', signedIn, authorize('citizen'), myFeedbackRouter);
+  app.use('/api/v1/public', publicRouter());
   app.use('/api/v1/dashboard', complainants, dashboardRouter);
   app.use('/api/v1/notifications', signedIn, notificationsRouter);
   const admin = [signedIn, authorize('super_admin')];

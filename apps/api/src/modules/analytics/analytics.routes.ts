@@ -13,7 +13,7 @@ const send = <T>(res: Response, data: T) => res.json({ success: true, data } sat
 export const analyticsRouter = Router();
 
 analyticsRouter.get('/overview', async (req, res) => {
-  send(res, overview(await complaintsFor(userOf(res), periodSchema.parse(req.query).days)));
+  send(res, await overview(await complaintsFor(userOf(res), periodSchema.parse(req.query).days)));
 });
 analyticsRouter.get('/departments', async (req, res) => {
   send(res, await groups(userOf(res), await complaintsFor(userOf(res), periodSchema.parse(req.query).days)));

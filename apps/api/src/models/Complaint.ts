@@ -43,6 +43,11 @@ const schema = new Schema({
   escalationLevel: { type: Number, default: 0 },
   // Raised when a new deadline starts the escalation steps again.
   slaCycle: { type: Number, default: 0 },
+  closedAt: { type: Date, default: null },
+  reopenCount: { type: Number, default: 0 },
+  reopenReason: { type: String, default: null },
+  // Officials can keep a title off the public and nearby views.
+  titleHidden: { type: Boolean, default: false },
   resolvedAt: { type: Date, default: null },
   slaStartedAt: { type: Date, required: true },
   dueDate: { type: Date, required: true },

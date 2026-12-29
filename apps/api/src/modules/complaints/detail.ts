@@ -5,6 +5,8 @@ import { Department } from '../../models/Department.js';
 import { User } from '../../models/User.js';
 import type { UserDoc } from '../auth/present.js';
 import { present, withNames } from './present.js';
+import { followUpFor, ratingsOf } from '../feedback/follow-up.js';
+import { getSettings } from '../settings/settings.js';
 import { allowedActions } from './rules.js';
 import { fieldWork } from './work.js';
 
@@ -12,7 +14,7 @@ import { fieldWork } from './work.js';
 export const detail = async (id: Types.ObjectId, viewer: UserDoc): Promise<ComplaintRecord> => {
   const doc: any = await withNames(Complaint.findById(id));
   const record = present(doc, viewer.role !== 'citizen');
-  if (viewer.role === 'citizen') return record;
+  if (viewer.role === 'citizen') return { ...record, followUp: await followUpFor(doc, await getSettings()) };
   const request = doc.transferRequest?.departmentId ? doc.transferRequest : null;
   const [citizen, assignee, target, asker] = await Promise.all([
     User.findById(doc.citizenId), doc.assignedEmployeeId ? User.findById(doc.assignedEmployeeId) : null,
@@ -22,6 +24,8 @@ export const detail = async (id: Types.ObjectId, viewer: UserDoc): Promise<Compl
     ...record,
     official: {
       version: doc.version,
+      titleHidden: Boolean(doc.titleHidden),
+      ratings: await ratingsOf(doc._id),
       citizenName: citizen?.fullName ?? 'Removed account',
       departmentId: String(doc.departmentId?._id ?? doc.departmentId),
       acceptedAt: doc.acceptedAt?.toISOString() ?? null,

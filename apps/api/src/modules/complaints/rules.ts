@@ -19,6 +19,7 @@ export const allowedActions = ({ status, acceptedAt, transferRequest, escalation
     ['requestTransfer', !admin && MOVABLE.includes(status) && !transferRequest],
     ['transfer', admin && MOVABLE.includes(status)],
     ['declineTransfer', admin && Boolean(transferRequest)],
+    ['close', status === 'resolved'],
     ['escalate', !admin && OPEN.includes(status) && escalationLevel < 2],
   ];
   return rules.filter(([, ok]) => ok).map(([action]) => action);

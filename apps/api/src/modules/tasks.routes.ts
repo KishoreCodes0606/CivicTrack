@@ -47,6 +47,7 @@ const record = async (assignmentId: unknown, employeeId: unknown): Promise<TaskR
     state: assignment.assignmentStatus,
     version: doc.version,
     allowed: allowedTasks(assignment, doc.status),
+    reopenReason: ['pending', 'accepted'].includes(assignment.assignmentStatus) ? (doc.reopenReason ?? null) : null,
     // Only this assignment's own work, so a past assignee does not see what came after.
     work: await fieldWork({ assignmentId: assignment._id }),
     complaint: { ...summarise(doc), description: full.description, address: full.address, lat: full.lat, lng: full.lng, attachments: full.attachments },
