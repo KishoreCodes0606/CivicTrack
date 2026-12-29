@@ -21,7 +21,7 @@ import { WorkList } from '../tasks/WorkList';
 import { ActionPanel } from './ActionPanel';
 import { useGetWorkloadQuery } from './api';
 
-const tabs = [['', 'Overview'], ['/complaints', 'Queue'], ['/staff', 'Staff'], ['/notifications', 'Notifications']] as const;
+const tabs = [['', 'Overview'], ['/complaints', 'Queue'], ['/map', 'Map'], ['/staff', 'Staff'], ['/notifications', 'Notifications']] as const;
 const Loading = () => <div className="grid place-items-center py-16"><Spinner /></div>;
 
 /** Real officer accounts only. The server checks the same, and the department, on every request. */

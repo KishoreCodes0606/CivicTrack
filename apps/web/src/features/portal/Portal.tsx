@@ -16,7 +16,7 @@ import { useAccount } from '../account/api';
 import { FormError } from '../account/Frame';
 import { useGetAttachmentQuery, useGetComplaintQuery, useGetComplaintsQuery, useGetNotificationsQuery, useGetSummaryQuery, useGetTimelineQuery, useReadAllNotificationsMutation, useReadNotificationMutation } from './api';
 
-const tabs = [['/my', 'Overview'], ['/my/report', 'Report'], ['/my/complaints', 'Complaints'], ['/my/notifications', 'Notifications']] as const;
+const tabs = [['/my', 'Overview'], ['/my/report', 'Report'], ['/my/complaints', 'Complaints'], ['/my/map', 'Map'], ['/my/notifications', 'Notifications']] as const;
 const statusName = (s: ComplaintStatus) => s.replace('_', ' ').replace(/^./, (c) => c.toUpperCase());
 const Loading = () => <div className="grid place-items-center py-16"><Spinner /></div>;
 

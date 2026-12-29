@@ -12,6 +12,7 @@ import { Input, Select, Textarea } from '../../components/ui/Field';
 import { PageHeader } from '../../components/ui/Parts';
 import { useAccount, useGetWardsQuery } from '../account/api';
 import { FormError } from '../account/Frame';
+import { AddressTools } from '../maps/AddressTools';
 import { useCreateComplaintMutation, useGetCategoriesQuery } from './api';
 
 const fields = complaintSchema.omit({ lat: true, lng: true, submissionId: true });
@@ -54,7 +55,7 @@ export const ReportIssue = () => {
   const [photos, setPhotos] = useState<File[]>([]);
   const [documents, setDocuments] = useState<File[]>([]);
   const [locationError, setLocationError] = useState('');
-  const { register, handleSubmit, formState: { errors } } = useForm({
+  const { register, handleSubmit, setValue, formState: { errors } } = useForm({
     resolver: zodResolver(fields),
     defaultValues: { title: '', categoryId: '', description: '', areaId: user.areaId ?? '', address: '' },
   });
@@ -82,7 +83,7 @@ export const ReportIssue = () => {
       <form noValidate onSubmit={submit} className="grid items-start gap-4 lg:grid-cols-2">
         <Card className="flex flex-col gap-4">
           <h2>The problem</h2>
-          <Input label="Title" error={errors.title?.message} {...register('title')} />
+          <Input label="Title" hint="Others nearby can see the title, so leave out names and house numbers." error={errors.title?.message} {...register('title')} />
           <Select key={`c${categories.data?.length}`} label="Category" error={errors.categoryId?.message} {...register('categoryId')}>
             <option value="">Choose a category</option>{categories.data?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </Select>
@@ -97,6 +98,7 @@ export const ReportIssue = () => {
           </Select>
           <Input label="Address or landmark" error={errors.address?.message} {...register('address')} />
           <Button variant="secondary" onClick={locate}><LocateFixed aria-hidden className="size-4" />Use my location</Button>
+          <AddressTools point={point} onPick={(p) => { setPoint(p); setLocationError(''); }} onAddress={(a) => setValue('address', a, { shouldValidate: true })} />
           <LocationPicker value={point} onChange={(p) => { setPoint(p); setLocationError(''); }} />
           <p role="status" className={locationError ? 'text-sm text-danger-700' : 'text-sm text-muted'}>{locationError || (point ? `Selected ${point.lat.toFixed(5)}, ${point.lng.toFixed(5)}` : 'Select the spot on the map.')}</p>
           <FormError error={error ?? categories.error ?? wards.error} />

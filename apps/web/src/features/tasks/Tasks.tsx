@@ -20,7 +20,7 @@ import { Files } from '../portal/ReportIssue';
 import { useActOnTaskMutation, useGetTaskQuery, useGetTasksQuery } from './api';
 import { WorkList } from './WorkList';
 
-const tabs = [['', 'My tasks'], ['/history', 'History'], ['/notifications', 'Notifications']] as const;
+const tabs = [['', 'My tasks'], ['/map', 'Map'], ['/history', 'History'], ['/notifications', 'Notifications']] as const;
 const Loading = () => <div className="grid place-items-center py-16"><Spinner /></div>;
 
 /** Real field staff accounts only. The server checks the same, and the assignee, on every request. */

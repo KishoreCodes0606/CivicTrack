@@ -6,6 +6,7 @@ import { AccountPage } from '../features/account/AccountPage';
 import { MyComplaint, MyComplaints, MyNotifications, MyOverview, PortalLayout } from '../features/portal/Portal';
 import { ReportIssue } from '../features/portal/ReportIssue';
 import { OfficeLayout, OfficeOverview, OfficeStaff, OfficialComplaint, OfficialQueue } from '../features/office/Office';
+import { MapPage } from '../features/maps/MapPage';
 import { TaskLayout, TaskList, TaskPage } from '../features/tasks/Tasks';
 import { AuditLog, ManageLayout, ManageOverview, ManageSettings } from '../features/manage/Manage';
 import { Records } from '../features/manage/Records';
@@ -53,17 +54,17 @@ export const routes: RouteObject[] = [
           { path: '/reset-password', element: <ResetPassword /> }, { path: '/verify-email', element: <VerifyEmail /> },
           { path: '/account', element: <AccountPage /> }, { path: '/accept-invite', element: <AcceptInvite /> },
           { path: '/tasks', element: <TaskLayout />, children: [
-            { index: true, element: <TaskList key="active" state="active" /> }, { path: 'history', element: <TaskList key="past" state="past" /> },
+            { index: true, element: <TaskList key="active" state="active" /> }, { path: 'map', element: <MapPage base="/tasks" /> }, { path: 'history', element: <TaskList key="past" state="past" /> },
             { path: 'notifications', element: <MyNotifications base="/tasks" /> }, { path: ':id', element: <TaskPage /> },
           ] },
           { path: '/office', element: <OfficeLayout />, children: [
-            { index: true, element: <OfficeOverview /> }, { path: 'complaints', element: <OfficialQueue base="/office/complaints" /> },
+            { index: true, element: <OfficeOverview /> }, { path: 'map', element: <MapPage base="/office/complaints" /> }, { path: 'complaints', element: <OfficialQueue base="/office/complaints" /> },
             { path: 'complaints/:id', element: <OfficialComplaint base="/office/complaints" /> },
             { path: 'staff', element: <OfficeStaff /> }, { path: 'notifications', element: <MyNotifications base="/office/complaints" /> },
           ] },
           { path: '/manage', element: <ManageLayout />, children: [
             { path: 'complaints', element: <OfficialQueue base="/manage/complaints" /> }, { path: 'complaints/:id', element: <OfficialComplaint base="/manage/complaints" /> },
-            { index: true, element: <ManageOverview /> }, { path: 'users', element: <ManageUsers /> },
+            { index: true, element: <ManageOverview /> }, { path: 'map', element: <MapPage base="/manage/complaints" /> }, { path: 'users', element: <ManageUsers /> },
             { path: 'departments', element: <Records key="departments" kind="departments" /> },
             { path: 'categories', element: <Records key="categories" kind="categories" /> },
             { path: 'areas', element: <Records key="areas" kind="areas" /> },
@@ -71,7 +72,7 @@ export const routes: RouteObject[] = [
             { path: 'settings', element: <ManageSettings /> }, { path: 'audit', element: <AuditLog /> },
           ] },
           { path: '/my', element: <PortalLayout />, children: [
-            { index: true, element: <MyOverview /> }, { path: 'report', element: <ReportIssue /> },
+            { index: true, element: <MyOverview /> }, { path: 'map', element: <MapPage base="/my/complaints" /> }, { path: 'report', element: <ReportIssue /> },
             { path: 'complaints', element: <MyComplaints /> }, { path: 'complaints/:id', element: <MyComplaint /> },
             { path: 'notifications', element: <MyNotifications /> },
           ] },
