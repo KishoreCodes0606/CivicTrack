@@ -17,9 +17,11 @@
 
 ## Order change (27 Dec 2026)
 
-At the owner's request the whole frontend was built ahead of the backend. It runs on demo data stored in the browser (`apps/web/src/domain`), which follows the Phase 0 workflow rules. Deployment is **not** done, and the product has not yet run against Atlas, Cloudinary or a real mail account. The demo portals still use browser data; the public pages and real accounts use the API.
+At the owner's request the whole frontend was built ahead of the backend. It runs on demo data stored in the browser (`apps/web/src/domain`), which follows the Phase 0 workflow rules.
 
-Still to do on the frontend when the API arrives: replace the demo store with API calls, and code splitting (the bundle is about 1.26 MB).
+Phases 2 to 10 are built on the real API. Deployment (the next phase) is **not** done, and the product has not yet run against Atlas, Cloudinary or a real mail account.
+
+The demo portals still use data kept in the browser, beside the real accounts; the public pages use the API. Still to do: decide whether to remove the demo, and split the frontend code (the bundle is large).
 
 ## Before deployment
 
