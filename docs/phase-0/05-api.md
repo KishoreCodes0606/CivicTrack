@@ -27,7 +27,7 @@ Roles: **P** public, **C** citizen, **O** officer, **S** staff, **A** super admi
 | `GET /dashboard/summary` (shape depends on role) | * | 3-6 |
 | `GET /complaints/:id/attachments/:attachmentId` | C | 3 |
 | `GET /notifications`; `PATCH /notifications/:id/read`; `POST /notifications/read-all` | * | 3 |
-| `GET /geo/reverse`, `/geo/search` | C | 7 |
+| `GET /geo/reverse`, `/geo/search` (off without `GEOCODER_CONTACT`) | C | 7 |
 | `GET, POST /admin/users`; `PATCH /admin/users/:id` | A | 4 |
 | `GET, POST /admin/departments`, `/admin/categories`, `/admin/areas`; `PATCH` each by ID | A | 4 |
 | `POST /admin/users/:id/invite`; `GET /admin/overview` | A | 4 |

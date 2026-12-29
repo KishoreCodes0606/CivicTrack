@@ -22,6 +22,8 @@ Uploaded photos and documents are saved in `apps/api/uploads` unless `CLOUDINARY
 
 The Super Admin invites officers and field staff under **Manage** → **Users**.
 
+Address search uses OpenStreetMap's Nominatim service and stays off until `GEOCODER_CONTACT` is set to a contact address or website, which the service asks for.
+
 There is no email provider yet: verification, password reset and invite links are printed in the API console. The API refuses to start with `NODE_ENV=production` until one is added.
 
 `npm test`, `npm run typecheck` and `npm run build` cover all workspaces. The API tests use a temporary in-memory MongoDB, which is downloaded on the first run.

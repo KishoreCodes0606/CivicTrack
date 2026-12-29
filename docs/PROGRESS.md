@@ -9,7 +9,7 @@
 | 4 | Super Admin | Built; not yet run against Atlas |
 | 5 | Department administration | Built; not yet run against Atlas |
 | 6 | Field staff portal | Built; not yet run against Atlas |
-| 7 | Maps | Not started |
+| 7 | Maps | Built; not yet run against Atlas or the live address service |
 | 8 | Notifications and real-time | Not started |
 | 9 | Analytics, SLA, escalation | Not started |
 | 10 | Feedback and public explorer | Not started |
@@ -17,9 +17,9 @@
 
 ## Order change (27 Dec 2026)
 
-At the owner's request the whole frontend was built ahead of the backend. It runs on demo data stored in the browser (`apps/web/src/domain`), which follows the Phase 0 workflow rules. Phases 7 to 10 are **not** complete: complaints stop at Resolved (no closing, feedback or reopening), and there is no real-time delivery. Citizens see the status of the work only, not notes or photos. Address search and reverse lookup moved to Phase 7.
+At the owner's request the whole frontend was built ahead of the backend. It runs on demo data stored in the browser (`apps/web/src/domain`), which follows the Phase 0 workflow rules. Phases 8 to 10 are **not** complete: complaints stop at Resolved (no closing, feedback or reopening), and there is no real-time delivery. Citizens see the status of the work only, not notes or photos.
 
-Still to do on the frontend when the API arrives: replace the demo store with API calls, address search, and code splitting (the bundle is about 1.26 MB).
+Still to do on the frontend when the API arrives: replace the demo store with API calls, and code splitting (the bundle is about 1.26 MB).
 
 ## Before deployment
 

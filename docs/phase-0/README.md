@@ -25,7 +25,7 @@ The specification left these open or in conflict. Each has a proposed answer, al
 | D2 | When can a citizen reopen? | Within 7 days of resolution (also if already closed), at most 2 times, with a reason. |
 | D3 | How does a complaint reach a department? | Automatically from its category. The officer can request a transfer; the Super Admin performs it. |
 | D4 | Can field staff decline an assignment? | Yes, with a reason. It returns to the officer's queue. |
-| D5 | What does the public see? | Category, title, status, ward, dates and an approximate location (about 100 m). No names, address, description or photos. |
+| D5 | What does the public see? | Category, title, status, ward, dates and an approximate location (about 100 m). No names, address, description or photos. From Phase 7, signed-in citizens see this for reports near them, with the title. |
 | D6 | Is email verification required? | Required before submitting a complaint, not before logging in. |
 
 ### Conflicts in the specification
