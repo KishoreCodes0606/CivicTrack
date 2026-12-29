@@ -66,4 +66,4 @@ Login and password reset 5 per 15 minutes; registration 5 per hour; complaint su
 
 ## Real-time events (Phase 8)
 
-The socket connects with the access token; the server chooses the rooms (`user:{id}`, `dept:{id}`, `admin`). Clients cannot join rooms themselves. Events: `notification:new`, `complaint:updated` (ID and status only; the client refetches through REST).
+Socket.IO at `/api/v1/socket`, connected with the access token. The server alone chooses the rooms (one per user and one per session), and clients cannot join rooms. Events: `notification` (no content) and `complaint` (tracking ID or nothing); the client refetches through REST. They are driven by database change streams, so they follow committed changes only.
