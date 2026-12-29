@@ -14,10 +14,11 @@ import { Spinner } from '../../components/ui/Spinner';
 import { cn } from '../../lib/cn';
 import { date, dateTime } from '../../lib/format';
 import { useAccount } from '../account/api';
+import { FollowUpPanel } from '../feedback/Feedback';
 import { FormError } from '../account/Frame';
 import { useGetAttachmentQuery, useGetComplaintQuery, useGetComplaintsQuery, useGetNotificationsQuery, useGetSummaryQuery, useGetTimelineQuery, useReadAllNotificationsMutation, useReadNotificationMutation } from './api';
 
-const tabs = [['/my', 'Overview'], ['/my/report', 'Report'], ['/my/complaints', 'Complaints'], ['/my/map', 'Map'], ['/my/notifications', 'Notifications']] as const;
+const tabs = [['/my', 'Overview'], ['/my/report', 'Report'], ['/my/complaints', 'Complaints'], ['/my/map', 'Map'], ['/my/feedback', 'Feedback'], ['/my/notifications', 'Notifications']] as const;
 const statusName = (s: ComplaintStatus) => s.replace('_', ' ').replace(/^./, (c) => c.toUpperCase());
 const Loading = () => <div className="grid place-items-center py-16"><Spinner /></div>;
 
@@ -126,6 +127,7 @@ export const MyComplaint = () => {
     <>
       <PageHeader title={c.title} description={`Tracking ID ${c.id}`} />
       <div className="mb-4 flex flex-wrap gap-2"><StatusBadge status={c.status} /><PriorityBadge priority={c.priority} /></div>
+      <FollowUpPanel key={`${c.id}-${c.followUp?.ratings.length}-${c.status}`} complaint={c} />
       {c.rejectionReason && <p className="mb-4 rounded-control bg-warn-50 p-3 text-sm text-warn-700">Rejected: {c.rejectionReason}</p>}
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <Card className="flex flex-col gap-3">

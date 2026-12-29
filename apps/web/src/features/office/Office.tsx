@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Link, Navigate, NavLink, Outlet, useParams } from 'react-router';
 import { MapView } from '../../components/shared/MapView';
 import { Badge, PriorityBadge, StatusBadge } from '../../components/ui/Badge';
+import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { Input, Select } from '../../components/ui/Field';
@@ -19,10 +20,23 @@ import { words } from '../manage/fields';
 import { useGetComplaintQuery, useGetComplaintsQuery, useGetSummaryQuery, useGetTimelineQuery } from '../portal/api';
 import { AttachmentView } from '../portal/Portal';
 import { WorkList } from '../tasks/WorkList';
+import { Ratings } from '../feedback/Feedback';
 import { ActionPanel } from './ActionPanel';
-import { useGetWorkloadQuery } from './api';
+import { useActOnComplaintMutation, useGetWorkloadQuery } from './api';
 
 const tabs = [['', 'Overview'], ['/complaints', 'Queue'], ['/map', 'Map'], ['/analytics', 'Analytics'], ['/escalations', 'Escalations'], ['/staff', 'Staff'], ['/notifications', 'Notifications']] as const;
+const PublicTitle = ({ id, hidden }: { id: string; hidden: boolean }) => {
+  const [act, acting] = useActOnComplaintMutation();
+  return (
+    <Card className="flex flex-col items-start gap-2">
+      <p className="text-sm">{hidden ? 'The public sees the category instead of this title.' : 'This title is shown to the public.'}</p>
+      <Button variant="secondary" size="sm" loading={acting.isLoading} onClick={() => act({ id, path: 'title-visibility', method: 'PATCH', body: { hidden: !hidden } })}>
+        {hidden ? 'Show title' : 'Hide title'}
+      </Button>
+      <FormError error={acting.error} />
+    </Card>
+  );
+};
 const Flags = ({ item }: { item: ComplaintSummary }) => (
   <>{item.overdue && <Badge tone="danger">Overdue</Badge>}{item.escalated && <Badge tone="warn">Escalated</Badge>}</>
 );
@@ -133,6 +147,8 @@ export const OfficialComplaint = ({ base }: { base: string }) => {
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <div className="flex flex-col gap-4">
           <ActionPanel complaint={c} />
+          {official.ratings.length > 0 && <Card className="flex flex-col gap-2"><h2>Citizen rating</h2><Ratings ratings={official.ratings} /></Card>}
+          <PublicTitle id={c.id} hidden={official.titleHidden} />
           <Card className="flex flex-col gap-3">
             <h2>Details</h2>
             <p className="text-sm">{c.description}</p>

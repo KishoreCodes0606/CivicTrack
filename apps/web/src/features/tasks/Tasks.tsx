@@ -138,6 +138,7 @@ export const TaskPage = () => {
     <div className="flex flex-col gap-4">
       <PageHeader title={c.title} description={`${c.id}, due ${dateTime(c.dueDate)}`} />
       <div className="flex flex-wrap items-center gap-2"><StatusBadge status={c.status} /><PriorityBadge priority={c.priority} /><span className="text-sm text-muted">Your task: {words(task.state)}</span></div>
+      {task.reopenReason && <p className="rounded-control bg-warn-50 p-3 text-sm text-warn-700">Reopened by the citizen: {task.reopenReason}</p>}
       <Actions key={task.version} task={task} />
       <Card className="flex flex-col gap-3">
         <h2>The problem</h2>

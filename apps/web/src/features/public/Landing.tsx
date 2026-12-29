@@ -2,12 +2,12 @@ import { BellRing, Camera, Check, Gauge, MapPin, ShieldCheck, Smartphone, Star }
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import { useDb } from '../../app/store';
 import { MapView } from '../../components/shared/MapView';
 import { Card } from '../../components/ui/Card';
 import { Stats } from '../../components/ui/Parts';
-import { isOpen, publicView } from '../../domain/rules';
 import { cn } from '../../lib/cn';
+import { FormError } from '../account/Frame';
+import { toPins, useGetPublicMapQuery, useGetPublicStatsQuery } from './api';
 
 const steps = [
   ['Reported', 'Photo and pin sent from the street'], ['Reviewed', 'Department officer accepts it'], ['Assigned', 'A field worker gets the task'],
@@ -48,14 +48,14 @@ const features = [
   [Camera, 'Report with a photo', 'Describe the problem, drop a pin and attach up to five photos.'],
   [BellRing, 'Hear every update', 'You are told when it is accepted, assigned, started and fixed.'],
   [Gauge, 'Deadlines that bite', 'Each priority has a time limit. Late work is escalated.'],
-  [ShieldCheck, 'Private by design', 'Public pages never show your name, address or photos.'],
+  [ShieldCheck, 'Private by design', 'Public pages never show your name, address or photos. Your title is public.'],
   [Smartphone, 'Built for the street', 'Citizens and field staff can work from a phone.'],
   [Star, 'You judge the result', 'Rate the repair, or reopen it within seven days.'],
 ] as const;
 
 export const Landing = () => {
-  const db = useDb();
-  const resolved = db.complaints.filter((c) => c.status === 'resolved' || c.status === 'closed').length;
+  const stats = useGetPublicStatsQuery();
+  const map = useGetPublicMapQuery();
   return (
     <>
       <section className="bg-civic-900 text-white">
@@ -65,7 +65,7 @@ export const Landing = () => {
               <p className="font-display text-4xl font-bold leading-[1.05] tracking-tight sm:text-6xl" role="heading" aria-level={1}>Report it. Then watch it get fixed.</p>
               <p className="mt-5 max-w-lg text-lg text-civic-100">Potholes, leaks, garbage and dark streets, followed from your report to the repair.</p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <Link to="/citizen/report" className="flex min-h-12 items-center rounded-control bg-signal px-6 font-semibold text-civic-900 transition-transform hover:-translate-y-0.5">Report an issue</Link>
+                <Link to="/my/report" className="flex min-h-12 items-center rounded-control bg-signal px-6 font-semibold text-civic-900 transition-transform hover:-translate-y-0.5">Report an issue</Link>
                 <Link to="/track" className="flex min-h-12 items-center rounded-control border border-white/40 px-6 font-semibold hover:bg-white/10">Track a complaint</Link>
               </div>
             </motion.div>
@@ -74,15 +74,15 @@ export const Landing = () => {
         </div>
       </section>
       <div className="mx-auto max-w-6xl px-4 py-14">
-        <h2 className="mb-1">The demo city today</h2>
-        <p className="mb-5 text-muted">Counted from the sample complaints in this prototype.</p>
-        <Stats items={[
-          { label: 'Complaints reported', value: db.complaints.length, icon: MapPin, to: '/explore' },
-          { label: 'Still being worked on', value: db.complaints.filter(isOpen).length, icon: Gauge },
-          { label: 'Resolved', value: resolved, icon: Check },
-          { label: 'Departments', value: db.departments.filter((d) => d.active).length, icon: ShieldCheck },
-        ]} />
-        <MapView pins={db.complaints.filter((c) => c.status !== 'rejected').map((c) => publicView(db, c))} />
+        <h2 className="mb-1">Reported so far</h2>
+        <p className="mb-5 text-muted">Live figures. Locations are approximate.</p>
+        <FormError error={stats.error} />
+        {stats.data && <Stats items={[
+          { label: 'Complaints reported', value: stats.data.total, icon: MapPin, to: '/explore' },
+          { label: 'Still being worked on', value: stats.data.open, icon: Gauge },
+          { label: 'Resolved', value: stats.data.resolved, icon: Check },
+        ]} />}
+        <MapView pins={toPins(map.data ?? [])} />
         <h2 className="mb-5 mt-14">What you can do with it</h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {features.map(([Icon, title, text], i) => (

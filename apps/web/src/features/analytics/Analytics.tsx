@@ -1,5 +1,5 @@
 import type { GroupFigures, Period, ReportType } from '@civictrack/shared';
-import { CircleCheck, ClipboardList, Download, Printer, ShieldAlert, Target, Timer } from 'lucide-react';
+import { CircleCheck, ClipboardList, Download, Printer, ShieldAlert, Star, Target, Timer, RotateCcw } from 'lucide-react';
 import { useState } from 'react';
 import { ChartCard } from '../../components/shared/Charts';
 import { Button } from '../../components/ui/Button';
@@ -67,6 +67,8 @@ export const Analytics = () => {
             { label: 'Resolved', value: data.resolved, icon: CircleCheck },
             { label: 'Overdue now', value: data.overdue, icon: ShieldAlert, alert: true },
             { label: 'Average resolution', value: duration(data.avgResolutionHours), icon: Timer },
+            { label: 'Average rating out of 5', value: data.avgRating ?? 'n/a', icon: Star },
+            { label: 'Times reopened', value: data.reopened, icon: RotateCcw },
             { label: 'Resolved on time', value: data.onTimePercent === null ? 'n/a' : `${data.onTimePercent}%`, icon: Target },
           ]} />
           <div className="mb-4 grid gap-4 lg:grid-cols-2">

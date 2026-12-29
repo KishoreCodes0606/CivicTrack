@@ -14,7 +14,7 @@ const reply = (status: number, body: unknown) => new Response(JSON.stringify(bod
 const ok = (data: unknown) => reply(200, { success: true, data });
 
 const task = (allowed: string[]) => ({
-  id: 'a1', state: 'accepted', version: 4, allowed, work: { updates: [], resolutions: [] },
+  id: 'a1', state: 'accepted', version: 4, allowed, work: { updates: [], resolutions: [] }, reopenReason: null,
   complaint: {
     id: 'CT-2026-ABCDEF', title: 'Pipe leaking onto the street', status: 'in_progress', priority: 'high', category: 'Water', ward: 'Ward 1',
     createdAt: '2026-12-28T00:00:00.000Z', dueDate: '2026-12-30T00:00:00.000Z', description: 'Water everywhere.', address: 'Lane 4', lat: 20, lng: 85, attachments: [],

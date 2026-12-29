@@ -15,7 +15,7 @@ const paths: string[] = [];
 const server = () => vi.stubGlobal('fetch', vi.fn(async (input: Request) => {
   const url = new URL(input.url);
   paths.push(url.pathname.replace('/api/v1', '') + url.search);
-  if (url.pathname.endsWith('/overview')) return reply({ total: 7, open: 2, overdue: 1, resolved: 5, avgResolutionHours: null, onTimePercent: 80, byStatus: [], weekly: [] });
+  if (url.pathname.endsWith('/overview')) return reply({ total: 7, open: 2, overdue: 1, resolved: 5, avgResolutionHours: null, onTimePercent: 80, avgRating: 4.5, reopened: 1, byStatus: [], weekly: [] });
   if (url.pathname.endsWith('/escalations')) return reply([{ id: 'e1', complaintId: 'CT-1', title: 'Leak', level: 2, reason: 'Needs a budget', open: true, at: '2026-12-28T00:00:00.000Z', resolvedAt: null }], { page: 1, limit: 20, total: 1 });
   return reply([]);
 }));

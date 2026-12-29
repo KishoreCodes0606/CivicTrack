@@ -17,7 +17,7 @@ const complaint = {
   id: 'CT-2026-ABCDEF', title: 'Pipe leaking onto the street', status: 'under_review', priority: 'high', category: 'Water', ward: 'Ward 1',
   createdAt: '2026-12-28T00:00:00.000Z', dueDate: '2026-12-30T00:00:00.000Z', description: 'Water everywhere.', address: 'Lane 4', lat: 20, lng: 85,
   department: 'Water Supply', attachments: [], rejectionReason: null,
-  official: { version: 3, citizenName: 'Asha', departmentId: 'd1', acceptedAt: null, duplicateOf: null, assignee: null, transferRequest: null, allowed: ['accept', 'reject'], work: { updates: [], resolutions: [] } },
+  official: { version: 3, citizenName: 'Asha', departmentId: 'd1', acceptedAt: null, duplicateOf: null, assignee: null, transferRequest: null, allowed: ['accept', 'reject'], work: { updates: [], resolutions: [] }, titleHidden: false, ratings: [] },
 };
 
 const server = (role: string, refusal?: string) => {

@@ -8,6 +8,7 @@ import { ReportIssue } from '../features/portal/ReportIssue';
 import { OfficeLayout, OfficeOverview, OfficeStaff, OfficialComplaint, OfficialQueue } from '../features/office/Office';
 import { Analytics as LiveAnalytics } from '../features/analytics/Analytics';
 import { Escalations as LiveEscalations } from '../features/analytics/Escalations';
+import { MyFeedbackPage } from '../features/feedback/Feedback';
 import { MapPage } from '../features/maps/MapPage';
 import { TaskLayout, TaskList, TaskPage } from '../features/tasks/Tasks';
 import { AuditLog, ManageLayout, ManageOverview, ManageSettings } from '../features/manage/Manage';
@@ -74,7 +75,7 @@ export const routes: RouteObject[] = [
             { path: 'settings', element: <ManageSettings /> }, { path: 'audit', element: <AuditLog /> },
           ] },
           { path: '/my', element: <PortalLayout />, children: [
-            { index: true, element: <MyOverview /> }, { path: 'map', element: <MapPage base="/my/complaints" /> }, { path: 'report', element: <ReportIssue /> },
+            { index: true, element: <MyOverview /> }, { path: 'feedback', element: <MyFeedbackPage /> }, { path: 'map', element: <MapPage base="/my/complaints" /> }, { path: 'report', element: <ReportIssue /> },
             { path: 'complaints', element: <MyComplaints /> }, { path: 'complaints/:id', element: <MyComplaint /> },
             { path: 'notifications', element: <MyNotifications /> },
           ] },

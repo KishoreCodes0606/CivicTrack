@@ -83,7 +83,7 @@ export const ReportIssue = () => {
       <form noValidate onSubmit={submit} className="grid items-start gap-4 lg:grid-cols-2">
         <Card className="flex flex-col gap-4">
           <h2>The problem</h2>
-          <Input label="Title" hint="Others nearby can see the title, so leave out names and house numbers." error={errors.title?.message} {...register('title')} />
+          <Input label="Title" hint="The title is public. Leave out names and house numbers." error={errors.title?.message} {...register('title')} />
           <Select key={`c${categories.data?.length}`} label="Category" error={errors.categoryId?.message} {...register('categoryId')}>
             <option value="">Choose a category</option>{categories.data?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </Select>

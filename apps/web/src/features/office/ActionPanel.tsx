@@ -22,6 +22,7 @@ const steps: Record<ComplaintAction, Step> = {
   transfer: { label: 'Transfer', path: 'department', method: 'PATCH', fields: ['departmentId'] },
   declineTransfer: { label: 'Decline transfer', path: 'transfer-request/decline', fields: ['reason'] },
   escalate: { label: 'Escalate', path: 'escalate', fields: ['reason'] },
+  close: { label: 'Close', path: 'close', fields: [] },
 };
 const schemas = { reject: rejectSchema, assign: assignSchema, requestTransfer: transferSchema, transfer: moveSchema, declineTransfer: declineSchema, deadline: deadlineSchema, escalate: declineSchema };
 
