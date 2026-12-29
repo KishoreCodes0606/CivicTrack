@@ -42,7 +42,7 @@ Roles: **P** public, **C** citizen, **O** officer, **S** staff, **A** super admi
 | `GET /departments` | O, A | 5 |
 | `PATCH /complaints/:id/department` | A | 5 |
 | `GET /departments/:id/workload` | O, A | 5 |
-| `GET /assignments` | S | 6 |
+| `GET /assignments`, `/assignments/:id`, `/assignments/:id/attachments/:attachmentId` | S | 6 |
 | `POST /assignments/:id/accept`, `/decline`, `/start`, `/updates`, `/resolve` | S | 6 |
 | `GET /map/complaints` (bounding box, filters) | * | 7 |
 | `GET /analytics/overview`, `/departments`, `/employees` | O, A | 9 |
