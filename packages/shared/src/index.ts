@@ -67,6 +67,8 @@ export type ComplaintInput = z.infer<typeof complaintSchema>;
 export type Category = { id: string; name: string };
 export type ComplaintSummary = {
   id: string; title: string; status: ComplaintStatus; priority: Priority; category: string; ward: string; createdAt: string; dueDate: string;
+  /** Set for officers and admins only. */
+  overdue?: boolean; escalated?: boolean;
 };
 export type Attachment = { id: string; kind: 'photo' | 'document'; name: string; size: number };
 export type ComplaintRecord = ComplaintSummary & {
@@ -138,7 +140,7 @@ export const moveSchema = z.object({ version, departmentId: z.string().min(1, 'C
 export const declineSchema = z.object({ version, reason });
 
 export type ComplaintAction =
-  | 'review' | 'accept' | 'reject' | 'assign' | 'priority' | 'deadline' | 'requestTransfer' | 'transfer' | 'declineTransfer';
+  | 'review' | 'accept' | 'reject' | 'assign' | 'priority' | 'deadline' | 'requestTransfer' | 'transfer' | 'declineTransfer' | 'escalate';
 
 /** Sent to officers and admins only. */
 export type OfficialDetails = {
@@ -180,3 +182,19 @@ export const reverseSchema = z.object({ lat: latitude, lng: longitude });
 export type MapPin = { ref: string | null; title: string; status: ComplaintStatus; category: string; ward: string; date: string; lat: number; lng: number };
 export type MapResult = { pins: MapPin[]; more: boolean };
 export type Place = { label: string; lat: number; lng: number };
+
+// Deadlines, escalation and analytics.
+export const periodSchema = z.object({ days: z.enum(['30', '90', '365', 'all']).default('90') });
+export type Period = z.infer<typeof periodSchema>['days'];
+export const REPORTS = ['complaints', 'departments', 'employees'] as const;
+export type ReportType = (typeof REPORTS)[number];
+
+export type AnalyticsOverview = {
+  total: number; open: number; overdue: number; resolved: number; avgResolutionHours: number | null; onTimePercent: number | null;
+  byStatus: { name: ComplaintStatus; count: number }[]; weekly: { name: string; submitted: number; resolved: number }[];
+};
+export type GroupFigures = { name: string; total: number; open: number; overdue: number; resolved: number; avgResolutionHours: number | null };
+export type EmployeeFigures = { name: string; open: number; overdue: number; completed: number; avgResolutionHours: number | null };
+export type EscalationRecord = {
+  id: string; complaintId: string; title: string; level: number; reason: string; open: boolean; at: string; resolvedAt: string | null;
+};
