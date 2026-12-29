@@ -10,6 +10,8 @@ const schema = z.object({
   // An empty line in .env counts as not set.
   JWT_SECRET: z.preprocess((v) => v || undefined, z.string().min(32, 'must be at least 32 characters').optional()),
   CLOUDINARY_URL: z.preprocess((v) => v || undefined, z.string().regex(/^cloudinary:\/\/[^:]+:[^@]+@[\w-]+$/, 'must look like cloudinary://KEY:SECRET@CLOUD_NAME').optional()),
+  // Sent to the address service to say who is asking. Without it, address search stays off.
+  GEOCODER_CONTACT: z.preprocess((v) => v || undefined, z.string().max(200).regex(/^[\x20-\x7e]+$/, 'use plain characters only').optional()),
 }).refine((env) => env.NODE_ENV !== 'production' || env.CLOUDINARY_URL, {
   path: ['CLOUDINARY_URL'],
   message: 'is required in production',
