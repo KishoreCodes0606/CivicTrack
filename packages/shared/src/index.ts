@@ -165,3 +165,18 @@ export type TaskRecord = {
   id: string; state: TaskState; version: number; allowed: TaskAction[]; work: FieldWork;
   complaint: ComplaintSummary & { description: string; address: string; lat: number; lng: number; attachments: Attachment[] };
 };
+
+// Maps and address lookup.
+const latitude = z.coerce.number().min(-90).max(90);
+const longitude = z.coerce.number().min(-180).max(180);
+export const mapQuerySchema = z.object({
+  west: longitude, south: latitude, east: longitude, north: latitude,
+  status: z.enum(COMPLAINT_STATUSES).optional(), category: z.string().max(40).optional(), department: z.string().max(40).optional(),
+});
+export const placeSearchSchema = z.object({ q: z.string().trim().min(3, 'Type at least 3 characters.').max(120, 'Use at most 120 characters.') });
+export const reverseSchema = z.object({ lat: latitude, lng: longitude });
+
+/** "ref" opens the record for this viewer. It is null for someone else's report, whose location is approximate. */
+export type MapPin = { ref: string | null; title: string; status: ComplaintStatus; category: string; ward: string; date: string; lat: number; lng: number };
+export type MapResult = { pins: MapPin[]; more: boolean };
+export type Place = { label: string; lat: number; lng: number };
