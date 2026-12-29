@@ -116,7 +116,7 @@ describe('scope', () => {
 describe('actions', () => {
   it('walks from submitted to assigned, hiding staff names from the citizen', async () => {
     const id = await report();
-    expect((await get(`/complaints/${id}`, officer)).body.data.official.allowed).toEqual(['review', 'priority', 'deadline', 'requestTransfer']);
+    expect((await get(`/complaints/${id}`, officer)).body.data.official.allowed).toEqual(['review', 'priority', 'deadline', 'requestTransfer', 'escalate']);
     expect((await act(officer, id, 'accept')).status).toBe(409);
     await act(officer, id, 'review');
     expect((await act(officer, id, 'assignments', { employeeId: staff })).status).toBe(409);

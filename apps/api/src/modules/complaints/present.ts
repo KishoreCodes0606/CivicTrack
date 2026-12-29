@@ -15,7 +15,11 @@ export const withNames = <T extends ReturnType<typeof Complaint.find> | ReturnTy
     { path: 'administrativeAreaId', select: 'areaName' },
   ]);
 
-export const summarise = (doc: any): ComplaintSummary => ({
+const OPEN = ['submitted', 'under_review', 'assigned', 'in_progress', 'reopened'];
+
+/** "official" adds the deadline flags, which citizens never receive. */
+export const summarise = (doc: any, official = false): ComplaintSummary => ({
+  ...(official && { overdue: OPEN.includes(doc.status) && doc.isOverdue, escalated: OPEN.includes(doc.status) && doc.escalationLevel > 0 }),
   id: doc.complaintId,
   title: doc.title,
   status: doc.status,
@@ -26,8 +30,8 @@ export const summarise = (doc: any): ComplaintSummary => ({
   dueDate: doc.dueDate.toISOString(),
 });
 
-export const present = (doc: any): ComplaintRecord => ({
-  ...summarise(doc),
+export const present = (doc: any, official = false): ComplaintRecord => ({
+  ...summarise(doc, official),
   description: doc.description,
   address: doc.address,
   lng: doc.location.coordinates[0],

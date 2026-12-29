@@ -22,6 +22,6 @@ dashboardRouter.get('/summary', async (_req, res) => {
     count('resolved', 'closed'),
     withNames(recentQuery.limit(5)),
   ]);
-  const body: ApiResponse<DashboardSummary> = { success: true, data: { total, waiting, inProgress, resolved, recent: (recent as unknown[]).map(summarise) } };
+  const body: ApiResponse<DashboardSummary> = { success: true, data: { total, waiting, inProgress, resolved, recent: (recent as unknown[]).map((c) => summarise(c)) } };
   res.json(body);
 });

@@ -20,6 +20,7 @@ const listQuery = z.object({
   status: z.enum(COMPLAINT_STATUSES).optional(),
   priority: z.enum(PRIORITIES).optional(),
   transfer: z.literal('pending').optional(),
+  flag: z.enum(['overdue', 'escalated']).optional(),
   search: z.string().trim().max(100).optional(),
 });
 
@@ -46,13 +47,17 @@ export const complaintsRouter = (storage: FileStorage): Router => {
   });
 
   router.get('/', async (req, res) => {
-    const { page, limit, status, priority, transfer, search } = listQuery.parse(req.query);
+    const { page, limit, status, priority, transfer, search, flag } = listQuery.parse(req.query);
     const user = userOf(res);
     // Escaped, so what is typed is matched as text and never run as a pattern.
     const text = search && new RegExp(search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
     const filter = {
       $and: [await scopeOf(user), {
-        ...(status && { status }), ...(priority && { priority }), ...(transfer && { transferRequest: { $ne: null } }),
+        ...(status && { status }),
+        ...(flag && user.role !== 'citizen' && {
+          $and: [{ status: { $in: ['submitted', 'under_review', 'assigned', 'in_progress', 'reopened'] } },
+            flag === 'overdue' ? { isOverdue: true } : { escalationLevel: { $gt: 0 } }],
+        }), ...(priority && { priority }), ...(transfer && { transferRequest: { $ne: null } }),
         ...(text && { $or: [{ complaintId: text }, { title: text }] }),
       }],
     };
@@ -62,7 +67,7 @@ export const complaintsRouter = (storage: FileStorage): Router => {
       withNames(Complaint.find(filter).sort(order).skip((page - 1) * limit).limit(limit)),
       Complaint.countDocuments(filter),
     ]);
-    const body: ApiResponse<ComplaintSummary[]> = { success: true, data: (found as unknown[]).map(summarise), meta: { page, limit, total } };
+    const body: ApiResponse<ComplaintSummary[]> = { success: true, data: (found as unknown[]).map((c) => summarise(c, user.role !== 'citizen')), meta: { page, limit, total } };
     res.json(body);
   });
 

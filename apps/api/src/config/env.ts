@@ -14,6 +14,8 @@ const schema = z.object({
   CLOUDINARY_URL: z.preprocess((v) => v || undefined, z.string().regex(/^cloudinary:\/\/[^:]+:[^@]+@[\w-]+$/, 'must look like cloudinary://KEY:SECRET@CLOUD_NAME').optional()),
   // Sent to the address service to say who is asking. Without it, address search stays off.
   GEOCODER_CONTACT: z.preprocess((v) => v || undefined, z.string().max(200).regex(/^[\x20-\x7e]+$/, 'use plain characters only').optional()),
+  // Lets an outside scheduler run the overdue check. The route does not exist without it.
+  SWEEP_SECRET: optional(z.string().min(32, 'must be at least 32 characters').max(200)),
   // Real email. Without these, messages are printed to the console.
   SMTP_HOST: optional(z.string().max(200)),
   SMTP_PORT: z.preprocess((v) => v || undefined, z.coerce.number().int().min(1).max(65535).default(587)),

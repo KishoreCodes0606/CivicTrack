@@ -8,8 +8,10 @@ import { createGeocoder } from './services/geocoder.js';
 import { sendQueuedMail } from './services/mail-queue.js';
 import { consoleMailer, smtpMailer } from './services/mailer.js';
 import { cloudinaryStorage } from './services/storage.js';
+import { runSweep } from './services/sweep.js';
 
 const MAIL_EVERY_MS = 10_000;
+const SWEEP_EVERY_MS = 5 * 60_000;
 
 const start = async () => {
   const env = parseEnv(process.env);
@@ -21,7 +23,7 @@ const start = async () => {
   // Shared by the web requests and the live connection.
   const jwtSecret = env.JWT_SECRET ?? randomBytes(32).toString('hex');
   const app = createApp({
-    clientOrigin: env.CLIENT_ORIGIN, jwtSecret, mailer, secureCookies: env.NODE_ENV === 'production',
+    clientOrigin: env.CLIENT_ORIGIN, jwtSecret, mailer, sweepSecret: env.SWEEP_SECRET, secureCookies: env.NODE_ENV === 'production',
     ...(env.GEOCODER_CONTACT && { geocoder: createGeocoder({ contact: env.GEOCODER_CONTACT }) }),
     ...(env.CLOUDINARY_URL && { storage: cloudinaryStorage(env.CLOUDINARY_URL) }),
   });
@@ -36,6 +38,10 @@ const start = async () => {
       .catch((error: Error) => console.error(`Mail queue failed: ${error.message}`))
       .finally(() => { sending = false; });
   }, MAIL_EVERY_MS);
+
+  const sweep = () => runSweep().catch((error: Error) => console.error(`Overdue check failed: ${error.message}`));
+  void sweep();
+  setInterval(sweep, SWEEP_EVERY_MS);
 
   http.listen(env.PORT, () => console.log(`API listening on http://localhost:${env.PORT}/api/v1`));
 };

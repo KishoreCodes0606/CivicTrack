@@ -39,6 +39,10 @@ const schema = new Schema({
     }, { _id: false }),
     default: null,
   },
+  isOverdue: { type: Boolean, default: false },
+  escalationLevel: { type: Number, default: 0 },
+  // Raised when a new deadline starts the escalation steps again.
+  slaCycle: { type: Number, default: 0 },
   resolvedAt: { type: Date, default: null },
   slaStartedAt: { type: Date, required: true },
   dueDate: { type: Date, required: true },

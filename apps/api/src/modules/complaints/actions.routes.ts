@@ -14,6 +14,7 @@ import { User } from '../../models/User.js';
 import { AppError } from '../../utils/AppError.js';
 import type { UserDoc } from '../auth/present.js';
 import { slaHoursFor } from '../settings/settings.js';
+import { closeEscalations, raise } from '../sla/escalate.js';
 import { detail } from './detail.js';
 import { admins, notify, officersFor } from './notify.js';
 import { allowedActions } from './rules.js';
@@ -72,6 +73,13 @@ const run = async (req: Request, res: Response, action: ComplaintAction, version
   res.json(body);
 };
 
+/** A deadline that is ahead again clears the flag and starts the escalation steps afresh. */
+const restartIfAhead = async (complaint: ComplaintDoc, session: ClientSession) => {
+  if (complaint.dueDate.getTime() <= Date.now() || (!complaint.isOverdue && !complaint.escalationLevel)) return;
+  complaint.set({ isOverdue: false, escalationLevel: 0, slaCycle: complaint.slaCycle + 1 });
+  await closeEscalations(complaint._id, session);
+};
+
 const activeDepartment = async (departmentId: string, current: unknown, session: ClientSession) => {
   const found = isValidObjectId(departmentId) ? await Department.findOne({ _id: departmentId, status: 'active' }).session(session) : null;
   if (!found || String(found._id) === String(current)) throw invalid('departmentId', 'Choose another active department.');
@@ -108,7 +116,8 @@ actionsRouter.post('/:id/reject', async (req, res) => {
     }
     complaint.status = 'rejected';
     complaint.rejectionReason = reason;
-    complaint.set('transferRequest', null);
+    complaint.set({ transferRequest: null, isOverdue: false, escalationLevel: 0 });
+    await closeEscalations(complaint._id, session);
     await history(reason);
     await tell([complaint.citizenId], 'rejected', 'Complaint rejected');
   });
@@ -135,17 +144,19 @@ actionsRouter.post('/:id/assignments', async (req, res) => {
 
 actionsRouter.patch('/:id/priority', async (req, res) => {
   const { version, priority } = prioritySchema.parse(req.body);
-  await run(req, res, 'priority', version, async ({ complaint }) => {
+  await run(req, res, 'priority', version, async ({ complaint, session }) => {
     complaint.priority = priority;
     complaint.dueDate = new Date(complaint.slaStartedAt.getTime() + (await slaHoursFor(complaint.categoryId, priority)) * 3_600_000);
+    await restartIfAhead(complaint, session);
   });
 });
 
 actionsRouter.patch('/:id/deadline', async (req, res) => {
   const { version, dueDate } = deadlineSchema.parse(req.body);
-  await run(req, res, 'deadline', version, async ({ complaint }) => {
+  await run(req, res, 'deadline', version, async ({ complaint, session }) => {
     if (Date.parse(dueDate) <= Date.now()) throw invalid('dueDate', 'Choose a deadline in the future.');
     complaint.dueDate = new Date(dueDate);
+    await restartIfAhead(complaint, session);
   });
 });
 
@@ -180,5 +191,16 @@ actionsRouter.patch('/:id/department', authorize('super_admin'), async (req, res
     await history(`Moved to ${department.departmentName}`);
     await tell(await officersFor(department._id, complaint.administrativeAreaId, session), 'complaint_new', 'Complaint transferred to you');
     await tell([asker], 'transfer_done', 'Transfer completed');
+  });
+});
+
+actionsRouter.post('/:id/escalate', async (req, res) => {
+  const { version, reason } = declineSchema.parse(req.body);
+  await run(req, res, 'escalate', version, async ({ complaint, actor, session }) => {
+    await StatusHistory.create([{
+      complaintId: complaint._id, newStatus: complaint.status, changedBy: actor._id, visibility: 'internal', internalRemarks: `Escalated: ${reason}`,
+    }], { session });
+    await raise(complaint, 2, reason, session, actor._id);
+    complaint.escalationLevel = 2;
   });
 });

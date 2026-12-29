@@ -15,6 +15,7 @@ import { checkFiles, discard, receiveFiles, storeFiles } from './complaints/file
 import { notify, officersFor } from './complaints/notify.js';
 import { present, summarise, withNames } from './complaints/present.js';
 import { fieldWork, findWorkPhoto } from './complaints/work.js';
+import { closeEscalations } from './sla/escalate.js';
 
 const missing = () => new AppError(404, 'NOT_FOUND', 'The requested resource does not exist.');
 const userOf = (res: Response) => res.locals.user as UserDoc;
@@ -180,11 +181,12 @@ export const tasksRouter = (storage: FileStorage): Router => {
   router.post('/:id/resolve', receiveFiles, async (req, res) => {
     const { version, description } = resolveSchema.parse(req.body);
     await load(req, res, 'resolve', version);
-    await withPhotos(storage, req, true, (photos) => run(req, res, 'resolve', version, async ({ assignment, complaint, history, tellCitizen, tellOfficers }) => {
+    await withPhotos(storage, req, true, (photos) => run(req, res, 'resolve', version, async ({ assignment, complaint, session, history, tellCitizen, tellOfficers }) => {
       const now = new Date();
       assignment.assignmentStatus = 'completed';
       assignment.completedAt = now;
       assignment.set('resolution', { description, photos, submittedAt: now });
+      await closeEscalations(complaint._id, session);
       complaint.status = 'resolved';
       complaint.resolvedAt = now;
       await history();

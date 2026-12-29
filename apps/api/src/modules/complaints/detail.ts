@@ -11,7 +11,7 @@ import { fieldWork } from './work.js';
 /** The record as this viewer may see it. Citizens never receive the official block. */
 export const detail = async (id: Types.ObjectId, viewer: UserDoc): Promise<ComplaintRecord> => {
   const doc: any = await withNames(Complaint.findById(id));
-  const record = present(doc);
+  const record = present(doc, viewer.role !== 'citizen');
   if (viewer.role === 'citizen') return record;
   const request = doc.transferRequest?.departmentId ? doc.transferRequest : null;
   const [citizen, assignee, target, asker] = await Promise.all([
@@ -31,7 +31,7 @@ export const detail = async (id: Types.ObjectId, viewer: UserDoc): Promise<Compl
         departmentId: String(request.departmentId), department: target?.departmentName ?? '', reason: request.reason, requestedBy: asker?.fullName ?? '',
       } : null,
       work: await fieldWork({ complaintId: doc._id }),
-      allowed: allowedActions({ status: doc.status, acceptedAt: doc.acceptedAt, transferRequest: request }, viewer.role),
+      allowed: allowedActions({ status: doc.status, acceptedAt: doc.acceptedAt, transferRequest: request, escalationLevel: doc.escalationLevel }, viewer.role),
     },
   };
 };

@@ -8,8 +8,10 @@ const LEASE_MS = 5 * 60_000;
 const BATCH = 20;
 
 /** Which updates are worth an email, by the recipient's role. Everything else stays in the app. */
-const emailed: Record<string, string[]> = { citizen: ['accepted', 'rejected', 'resolved'], field_staff: ['assignment'] };
-const page: Record<string, string> = { citizen: '/my/complaints', field_staff: '/tasks' };
+const emailed: Record<string, string[]> = {
+  citizen: ['accepted', 'rejected', 'resolved'], field_staff: ['assignment'], dept_admin: ['escalation'], super_admin: ['escalation'],
+};
+const page: Record<string, string> = { citizen: '/my/complaints', field_staff: '/tasks', dept_admin: '/office/complaints', super_admin: '/manage/complaints' };
 
 const claim = () => {
   const now = new Date();

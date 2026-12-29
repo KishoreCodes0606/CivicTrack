@@ -18,6 +18,8 @@ import { complaintsRouter } from './modules/complaints/complaints.routes.js';
 import { dashboardRouter } from './modules/dashboard/dashboard.routes.js';
 import { geoRouter } from './modules/maps/geo.routes.js';
 import { mapRouter } from './modules/maps/map.routes.js';
+import { analyticsRouter, reportsRouter } from './modules/analytics/analytics.routes.js';
+import { escalationsRouter, internalRouter } from './modules/sla/sla.routes.js';
 import { healthRouter } from './modules/health/health.routes.js';
 import { meRouter } from './modules/me/me.routes.js';
 import { notificationsRouter } from './modules/notifications/notifications.routes.js';
@@ -25,12 +27,12 @@ import type { Geocoder } from './services/geocoder.js';
 import { consoleMailer, type Mailer } from './services/mailer.js';
 import { localStorageAt, type FileStorage } from './services/storage.js';
 
-type Options = { clientOrigin: string; mailer?: Mailer; secureCookies?: boolean; jwtSecret?: string; storage?: FileStorage; geocoder?: Geocoder };
+type Options = { clientOrigin: string; mailer?: Mailer; secureCookies?: boolean; jwtSecret?: string; storage?: FileStorage; geocoder?: Geocoder; sweepSecret?: string };
 
 // Resolves to apps/api/uploads from both src and dist.
 const uploads = resolve(import.meta.dirname, '../uploads');
 
-export const createApp = ({ clientOrigin, mailer = consoleMailer, secureCookies = false, jwtSecret, storage = localStorageAt(uploads), geocoder }: Options): Express => {
+export const createApp = ({ clientOrigin, mailer = consoleMailer, secureCookies = false, jwtSecret, storage = localStorageAt(uploads), geocoder, sweepSecret }: Options): Express => {
   // Without a configured secret, access tokens stop working at restart and are renewed from the refresh cookie.
   const sessions = { secureCookies, jwtSecret: jwtSecret ? new TextEncoder().encode(jwtSecret) : randomBytes(32) };
   const app = express();
@@ -48,6 +50,10 @@ export const createApp = ({ clientOrigin, mailer = consoleMailer, secureCookies 
   app.use('/api/v1/complaints', complainants, complaintsRouter(storage));
   // Admin-only actions also check the role on their own route.
   app.use('/api/v1/complaints', officials, actionsRouter);
+  app.use('/api/v1/analytics', officials, analyticsRouter);
+  app.use('/api/v1/reports', officials, reportsRouter);
+  app.use('/api/v1/escalations', officials, escalationsRouter);
+  app.use('/api/v1/internal', internalRouter(sweepSecret));
   app.use('/api/v1/departments', officials, departmentsRouter);
   app.use('/api/v1/assignments', signedIn, authorize('field_staff'), tasksRouter(storage));
   app.use('/api/v1/map', signedIn, mapRouter);
