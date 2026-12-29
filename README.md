@@ -24,7 +24,7 @@ The Super Admin invites officers and field staff under **Manage** → **Users**.
 
 Address search uses OpenStreetMap's Nominatim service and stays off until `GEOCODER_CONTACT` is set to a contact address or website, which the service asks for.
 
-There is no email provider yet: verification, password reset and invite links are printed in the API console. The API refuses to start with `NODE_ENV=production` until one is added.
+To send real email, set the `SMTP_*` values and `MAIL_FROM` in `apps/api/.env`. For Gmail use `smtp.gmail.com`, port 587, your address and an app password. Without them, verification, password reset and invite links are printed in the API console. In production the API also requires `CLOUDINARY_URL`.
 
 `npm test`, `npm run typecheck` and `npm run build` cover all workspaces. The API tests use a temporary in-memory MongoDB, which is downloaded on the first run.
 
