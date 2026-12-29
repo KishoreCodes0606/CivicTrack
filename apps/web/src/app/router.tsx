@@ -6,6 +6,7 @@ import { AccountPage } from '../features/account/AccountPage';
 import { MyComplaint, MyComplaints, MyNotifications, MyOverview, PortalLayout } from '../features/portal/Portal';
 import { ReportIssue } from '../features/portal/ReportIssue';
 import { OfficeLayout, OfficeOverview, OfficeStaff, OfficialComplaint, OfficialQueue } from '../features/office/Office';
+import { TaskLayout, TaskList, TaskPage } from '../features/tasks/Tasks';
 import { AuditLog, ManageLayout, ManageOverview, ManageSettings } from '../features/manage/Manage';
 import { Records } from '../features/manage/Records';
 import { Users as ManageUsers } from '../features/manage/Users';
@@ -51,6 +52,10 @@ export const routes: RouteObject[] = [
           { path: '/register', element: <Register /> }, { path: '/forgot-password', element: <ForgotPassword /> },
           { path: '/reset-password', element: <ResetPassword /> }, { path: '/verify-email', element: <VerifyEmail /> },
           { path: '/account', element: <AccountPage /> }, { path: '/accept-invite', element: <AcceptInvite /> },
+          { path: '/tasks', element: <TaskLayout />, children: [
+            { index: true, element: <TaskList key="active" state="active" /> }, { path: 'history', element: <TaskList key="past" state="past" /> },
+            { path: 'notifications', element: <MyNotifications base="/tasks" /> }, { path: ':id', element: <TaskPage /> },
+          ] },
           { path: '/office', element: <OfficeLayout />, children: [
             { index: true, element: <OfficeOverview /> }, { path: 'complaints', element: <OfficialQueue base="/office/complaints" /> },
             { path: 'complaints/:id', element: <OfficialComplaint base="/office/complaints" /> },

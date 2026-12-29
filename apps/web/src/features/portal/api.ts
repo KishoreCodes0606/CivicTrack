@@ -10,9 +10,9 @@ export const portalApi = api.injectEndpoints({
     }),
     getComplaint: build.query<ComplaintRecord, string>({ query: (id) => `/complaints/${encodeURIComponent(id)}`, providesTags: ['Complaints'] }),
     getTimeline: build.query<TimelineEntry[], string>({ query: (id) => `/complaints/${encodeURIComponent(id)}/timeline`, providesTags: ['Complaints'] }),
-    getAttachment: build.query<string, { complaintId: string; attachmentId: string }>({
-      query: ({ complaintId, attachmentId }) => ({
-        url: `/complaints/${encodeURIComponent(complaintId)}/attachments/${attachmentId}`,
+    getAttachment: build.query<string, { base: string; attachmentId: string }>({
+      query: ({ base, attachmentId }) => ({
+        url: `${base}/attachments/${attachmentId}`,
         responseHandler: async (res: Response) => (res.ok ? URL.createObjectURL(await res.blob()) : res.json()),
       }),
       async onCacheEntryAdded(_, { cacheDataLoaded, cacheEntryRemoved }) {

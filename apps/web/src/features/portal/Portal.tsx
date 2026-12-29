@@ -33,7 +33,7 @@ export const PortalLayout = () => {
           <NavLink key={to} to={to} end={to === '/my'} className={({ isActive }) => cn('flex min-h-11 items-center whitespace-nowrap border-b-2 px-3 text-sm', isActive ? 'border-teal-600 font-semibold' : 'border-transparent text-muted')}>{label}</NavLink>
         ))}
       </nav>
-      <p className="mb-5 rounded-control bg-tint p-3 text-sm">Your department reviews each report and assigns it. Updates on the work itself arrive in a later release.</p>
+      <p className="mb-5 rounded-control bg-tint p-3 text-sm">The department reviews each report and assigns it. You can follow its status here.</p>
       <Outlet />
     </div>
   );
@@ -105,8 +105,9 @@ export const MyComplaints = () => {
   );
 };
 
-export const AttachmentView = ({ complaintId, file }: { complaintId: string; file: Attachment }) => {
-  const { data: url, error } = useGetAttachmentQuery({ complaintId, attachmentId: file.id });
+/** "base" is the record the file belongs to, such as /complaints/CT-… or /assignments/…, so the server can check access. */
+export const AttachmentView = ({ base, file }: { base: string; file: Attachment }) => {
+  const { data: url, error } = useGetAttachmentQuery({ base, attachmentId: file.id });
   if (error) return <p className="text-sm text-danger-700">{file.name} could not be loaded.</p>;
   if (!url) return <Spinner />;
   return file.kind === 'photo'
@@ -130,7 +131,7 @@ export const MyComplaint = () => {
           <h2>Details</h2>
           <p className="text-sm">{c.description}</p>
           <p className="text-sm text-muted">{c.category}, {c.department}<br />{c.address}, {c.ward}<br />Reported {dateTime(c.createdAt)}, due {date(c.dueDate)}</p>
-          {c.attachments.length > 0 && <div className="flex flex-wrap items-center gap-3">{c.attachments.map((f) => <AttachmentView key={f.id} complaintId={c.id} file={f} />)}</div>}
+          {c.attachments.length > 0 && <div className="flex flex-wrap items-center gap-3">{c.attachments.map((f) => <AttachmentView key={f.id} base={`/complaints/${c.id}`} file={f} />)}</div>}
         </Card>
         <div className="flex flex-col gap-4">
           <Card>

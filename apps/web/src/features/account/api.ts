@@ -100,8 +100,8 @@ export const useAccount = () => {
   return { user, loading: !user && isFetching };
 };
 
-/** Where a real account starts after signing in. Field staff have no screens yet. */
-const home: Record<AccountUser['role'], string> = { citizen: '/my', super_admin: '/manage', dept_admin: '/office', field_staff: '/account' };
+/** Where a real account starts after signing in. */
+const home: Record<AccountUser['role'], string> = { citizen: '/my', super_admin: '/manage', dept_admin: '/office', field_staff: '/tasks' };
 export const landing = (user: AccountUser) => home[user.role];
 
 export const errorMessage = (error: unknown): string =>

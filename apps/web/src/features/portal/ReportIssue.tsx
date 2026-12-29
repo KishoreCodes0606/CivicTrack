@@ -19,7 +19,7 @@ const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) =
 
 type Kind = keyof typeof FILE_LIMITS;
 
-const Files = ({ kind, label, hint, files, onChange }: { kind: Kind; label: string; hint: string; files: File[]; onChange: (f: File[]) => void }) => {
+export const Files = ({ kind, label, hint, files, onChange }: { kind: Kind; label: string; hint: string; files: File[]; onChange: (f: File[]) => void }) => {
   const [error, setError] = useState('');
   const limit = FILE_LIMITS[kind];
   const add = (picked: File[]) => {

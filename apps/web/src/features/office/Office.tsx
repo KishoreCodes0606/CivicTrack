@@ -17,6 +17,7 @@ import { FormError } from '../account/Frame';
 import { words } from '../manage/fields';
 import { useGetComplaintQuery, useGetComplaintsQuery, useGetSummaryQuery, useGetTimelineQuery } from '../portal/api';
 import { AttachmentView } from '../portal/Portal';
+import { WorkList } from '../tasks/WorkList';
 import { ActionPanel } from './ActionPanel';
 import { useGetWorkloadQuery } from './api';
 
@@ -130,10 +131,11 @@ export const OfficialComplaint = ({ base }: { base: string }) => {
             <p className="text-sm text-muted">{c.category}, {c.department}<br />{c.address}, {c.ward}<br />Reported by {official.citizenName} on {dateTime(c.createdAt)}<br />Due {dateTime(c.dueDate)}</p>
             <p className="text-sm">Assigned to: {official.assignee ? `${official.assignee.name}${official.assignee.active ? '' : ' (inactive)'}` : 'Nobody'}</p>
             {c.rejectionReason && <p className="text-sm">Rejected: {c.rejectionReason}{official.duplicateOf && ` (duplicate of ${official.duplicateOf})`}</p>}
-            {c.attachments.length > 0 && <div className="flex flex-wrap items-center gap-3">{c.attachments.map((f) => <AttachmentView key={f.id} complaintId={c.id} file={f} />)}</div>}
+            {c.attachments.length > 0 && <div className="flex flex-wrap items-center gap-3">{c.attachments.map((f) => <AttachmentView key={f.id} base={`/complaints/${c.id}`} file={f} />)}</div>}
           </Card>
         </div>
         <div className="flex flex-col gap-4">
+          <Card className="flex flex-col gap-3"><h2>Field work</h2><WorkList work={official.work} base={`/complaints/${c.id}`} /></Card>
           <Card>
             <h2 className="mb-2">Timeline</h2>
             <ol className="flex flex-col gap-2">{timeline?.map((t) => <li key={t.at}><p className="text-sm font-medium">{words(t.status)}</p><p className="text-xs text-muted">{dateTime(t.at)}{t.remarks && `, ${t.remarks}`}</p></li>)}</ol>
@@ -150,7 +152,7 @@ export const OfficeStaff = () => {
   const { data, error } = useGetWorkloadQuery(user.departmentId ?? '', { skip: !user.departmentId });
   return (
     <>
-      <PageHeader title="Field staff" description="Open tasks per person. Their own screens arrive in a later release." />
+      <PageHeader title="Field staff" description="Open tasks per person." />
       <FormError error={error} />
       {!data ? !error && <Loading /> : (
         <Table caption="Field staff" rows={data} rowKey={(s) => s.id} columns={[{ header: 'Name', cell: (s) => s.name }, { header: 'Open tasks', cell: (s) => s.openTasks }]}
